@@ -39,6 +39,16 @@ export function addDaysIso(offsetDays: number): string {
   return `${y}-${m}-${day}`;
 }
 
+export function addDaysToIso(isoDate: string, days: number): string {
+  const parsed = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  parsed.setDate(parsed.getDate() + days);
+  const y = parsed.getFullYear();
+  const m = String(parsed.getMonth() + 1).padStart(2, "0");
+  const day = String(parsed.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 export function dHi(isoDate: string): string {
   if (!isoDate) return "—";
   const parsed = new Date(`${isoDate}T00:00:00`);

@@ -1,54 +1,57 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { addDaysIso, getRoomById, todayIso } from "./format";
+import { checkRoomConflict, diffNights } from "./availability";
+import { ROOMS, SITE } from "./config";
+import { ROOM_DECK_OVERRIDES } from "./content";
+import { addDaysIso, addDaysToIso, todayIso } from "./format";
+import type {
+  BlockedDate,
+  Booking,
+  BookingStatus,
+  ChannelSource,
+  Conversation,
+  ConversationStatus,
+  Enquiry,
+  EnquiryStatus,
+  Message,
+  PaymentStatus,
+  Property,
+  Room,
+  RoomId,
+  ToastItem,
+} from "./types";
 
-export type EnquirySource =
-  | "website"
-  | "google"
-  | "instagram"
-  | "whatsapp"
-  | "referral"
-  | "booking";
+export type {
+  BlockedDate,
+  Booking,
+  BookingStatus,
+  ChannelSource,
+  Conversation,
+  ConversationStatus,
+  Enquiry,
+  EnquiryStatus,
+  Message,
+  PaymentStatus,
+  Property,
+  Room,
+  RoomId,
+  ToastItem,
+} from "./types";
 
-export type EnquiryStatus =
-  | "new"
-  | "replied"
-  | "followup"
-  | "confirmed"
-  | "lost";
+export type EnquirySource = ChannelSource;
 
-export interface Enquiry {
-  id: string;
-  name: string;
-  phone: string;
-  source: EnquirySource;
-  createdAt: string;
-  checkIn: string;
-  nights: number;
-  guests: number;
-  roomId: "deodar" | "meadow" | "loft";
-  status: EnquiryStatus;
-  notes: string;
-  value: number;
-  isSeed?: boolean;
-}
+export const DEFAULT_PROPERTY_ID = "prop-bird-heritage";
 
-export interface ToastItem {
-  id: string;
-  tone: "ok" | "warn";
-  message: string;
-  actionLabel?: string;
-  onAction?: () => void;
-}
-
-export const SOURCE_LABELS: Record<EnquirySource, string> = {
+export const SOURCE_LABELS: Record<ChannelSource, string> = {
   website: "वेबसाइट",
   google: "Google",
   instagram: "Instagram",
   whatsapp: "WhatsApp",
-  referral: "जान-पहचान",
+  airbnb: "Airbnb",
   booking: "Booking.com",
+  referral: "जान-पहचान",
+  walkin: "सीधा आगमन",
 };
 
 export const STATUS_LABELS: Record<EnquiryStatus, string> = {
@@ -59,19 +62,76 @@ export const STATUS_LABELS: Record<EnquiryStatus, string> = {
   lost: "गई",
 };
 
-const STORAGE_KEY = "bh_enquiries_v1";
+export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
+  advance_pending: "एडवांस बाकी",
+  confirmed: "बुकिंग पक्की",
+  checked_in: "चेक-इन",
+  completed: "पूरा हुआ",
+  cancelled: "रद्द",
+};
 
-function makeId(prefix = "enq"): string {
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  not_required: "आवश्यक नहीं",
+  advance_pending: "एडवांस बाकी",
+  advance_received: "एडवांस मिला",
+  paid: "पूरा भुगतान",
+};
+
+const STORAGE_KEY = "bh_p0_store_v1";
+
+function makeId(prefix = "id"): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
-export function buildSeedEnquiries(): Enquiry[] {
-  const rows: Omit<Enquiry, "value" | "isSeed">[] = [
+export function buildSeedProperty(): Property {
+  return {
+    id: DEFAULT_PROPERTY_ID,
+    slug: "bird-heritage",
+    name: SITE.name,
+    nameHi: SITE.nameHi,
+    locationLabel: SITE.locationLabel,
+    whatsapp: SITE.whatsapp,
+    checkInTime: "12:00 PM",
+    checkOutTime: "10:00 AM",
+    houseRules: "शांत पहाड़ी परिवेश · घर का बना सादा भोजन (मांग अनुसार)",
+    ownershipLine: SITE.ownershipLine,
+    isSample: true,
+  };
+}
+
+export function buildSeedRooms(propertyId = DEFAULT_PROPERTY_ID): Room[] {
+  return ROOMS.map((r) => {
+    const ov = ROOM_DECK_OVERRIDES[r.id];
+    return {
+      id: r.id,
+      propertyId,
+      nameHi: ov.nameHi,
+      nameEn: ov.nameEn,
+      rate: r.rate,
+      capacity: ov.capacity,
+      bed: ov.bed,
+      bath: ov.bath,
+      balcony: ov.balcony,
+      perks: [...ov.perks],
+      assetId: ov.assetId,
+      isActive: true,
+    };
+  });
+}
+
+export function buildSeedEnquiries(
+  rooms: Room[] = buildSeedRooms(),
+  propertyId = DEFAULT_PROPERTY_ID
+): Enquiry[] {
+  const rateOf = (roomId: RoomId) =>
+    rooms.find((r) => r.id === roomId)?.rate ?? 2200;
+
+  const rows: Omit<Enquiry, "propertyId" | "checkOut" | "value" | "isSeed">[] = [
     {
       id: "seed-1",
       name: "अमित शर्मा",
       phone: "9816001101",
-      source: "google",
+      source: "website",
       createdAt: addDaysIso(0),
       checkIn: addDaysIso(8),
       nights: 3,
@@ -79,6 +139,7 @@ export function buildSeedEnquiries(): Enquiry[] {
       roomId: "meadow",
       status: "new",
       notes: "सुबह की बस से Aut उतरेंगे, टैक्सी पूछी है।",
+      isSimulated: false,
     },
     {
       id: "seed-2",
@@ -92,6 +153,7 @@ export function buildSeedEnquiries(): Enquiry[] {
       roomId: "loft",
       status: "new",
       notes: "परिवार के साथ, 2 बच्चे।",
+      isSimulated: false,
     },
     {
       id: "seed-3",
@@ -105,11 +167,12 @@ export function buildSeedEnquiries(): Enquiry[] {
       roomId: "deodar",
       status: "replied",
       notes: "दरें भेज दी हैं, शाम तक बताएँगे।",
+      isSimulated: true,
     },
     {
       id: "seed-4",
       name: "नेहा कपूर",
-      phone: "9820004404",
+      phone: "@nehakapoor_travel",
       source: "instagram",
       createdAt: addDaysIso(-2),
       checkIn: addDaysIso(15),
@@ -117,7 +180,8 @@ export function buildSeedEnquiries(): Enquiry[] {
       guests: 2,
       roomId: "meadow",
       status: "followup",
-      notes: "बालकनी वाला कमरा पसंद किया था।",
+      notes: "Instagram DM पर बालकनी वाला कमरा पूछा था।",
+      isSimulated: true,
     },
     {
       id: "seed-5",
@@ -131,6 +195,7 @@ export function buildSeedEnquiries(): Enquiry[] {
       roomId: "deodar",
       status: "confirmed",
       notes: "advance UPI से आ गया।",
+      isSimulated: true,
     },
     {
       id: "seed-6",
@@ -143,7 +208,8 @@ export function buildSeedEnquiries(): Enquiry[] {
       guests: 5,
       roomId: "loft",
       status: "confirmed",
-      notes: "कुल्लू वाले मामा जी के परिचित।",
+      notes: "कुल्लू वाले परिचित के माध्यम से।",
+      isSimulated: true,
     },
     {
       id: "seed-7",
@@ -156,7 +222,8 @@ export function buildSeedEnquiries(): Enquiry[] {
       guests: 2,
       roomId: "meadow",
       status: "confirmed",
-      notes: "Booking.com से आया — 18% कमीशन कटेगा।",
+      notes: "Booking.com से आया (नमूना OTA रिकॉर्ड)।",
+      isSimulated: true,
     },
     {
       id: "seed-8",
@@ -170,6 +237,7 @@ export function buildSeedEnquiries(): Enquiry[] {
       roomId: "deodar",
       status: "followup",
       notes: "तारीख़ आगे बढ़ाने पर विचार।",
+      isSimulated: false,
     },
     {
       id: "seed-9",
@@ -183,6 +251,7 @@ export function buildSeedEnquiries(): Enquiry[] {
       roomId: "meadow",
       status: "confirmed",
       notes: "सीधी बात से पक्का हुआ।",
+      isSimulated: true,
     },
     {
       id: "seed-10",
@@ -196,36 +265,273 @@ export function buildSeedEnquiries(): Enquiry[] {
       roomId: "deodar",
       status: "lost",
       notes: "छुट्टी रद्द हो गई।",
+      isSimulated: true,
     },
   ];
 
   return rows.map((row) => ({
     ...row,
-    value: row.nights * getRoomById(row.roomId).rate,
+    propertyId,
+    checkOut: addDaysToIso(row.checkIn, row.nights),
+    value: row.nights * rateOf(row.roomId),
     isSeed: true,
   }));
 }
 
-interface StoreSnapshot {
+export function buildSeedConversations(
+  propertyId = DEFAULT_PROPERTY_ID
+): { conversations: Conversation[]; messages: Message[] } {
+  const conversations: Conversation[] = [
+    {
+      id: "conv-ig-1",
+      propertyId,
+      channel: "instagram",
+      guestName: "नेहा कपूर",
+      guestHandle: "@nehakapoor_travel",
+      roomId: "meadow",
+      checkIn: addDaysIso(15),
+      nights: 3,
+      guests: 2,
+      status: "unread",
+      linkedEnquiryId: "seed-4",
+      isSeed: true,
+      isSimulated: true,
+      updatedAt: addDaysIso(0),
+    },
+    {
+      id: "conv-wa-1",
+      propertyId,
+      channel: "whatsapp",
+      guestName: "रोहित वर्मा",
+      guestHandle: "9811003303",
+      roomId: "deodar",
+      checkIn: addDaysIso(6),
+      nights: 2,
+      guests: 2,
+      status: "replied",
+      linkedEnquiryId: "seed-3",
+      isSeed: true,
+      isSimulated: true,
+      updatedAt: addDaysIso(-1),
+    },
+    {
+      id: "conv-web-1",
+      propertyId,
+      channel: "website",
+      guestName: "अमित शर्मा",
+      guestHandle: "9816001101",
+      roomId: "meadow",
+      checkIn: addDaysIso(8),
+      nights: 3,
+      guests: 2,
+      status: "unread",
+      linkedEnquiryId: "seed-1",
+      isSeed: true,
+      isSimulated: false,
+      updatedAt: addDaysIso(0),
+    },
+  ];
+
+  const messages: Message[] = [
+    {
+      id: "msg-1",
+      conversationId: "conv-ig-1",
+      propertyId,
+      direction: "inbound",
+      body: "नमस्ते, क्या आपके पास 2 लोगों के लिए अगले सप्ताह कमरा उपलब्ध है?",
+      timestamp: `${addDaysIso(0)} 10:15`,
+      isSimulated: true,
+    },
+    {
+      id: "msg-2",
+      conversationId: "conv-wa-1",
+      propertyId,
+      direction: "inbound",
+      body: "देवदार कक्ष 2 रातों के लिए खाली है क्या?",
+      timestamp: `${addDaysIso(-1)} 17:40`,
+      isSimulated: true,
+    },
+    {
+      id: "msg-3",
+      conversationId: "conv-wa-1",
+      propertyId,
+      direction: "outbound",
+      body: "नमस्ते रोहित जी! देवदार कक्ष उपलब्ध है। दर ₹1,800/रात (नमूना) है।",
+      timestamp: `${addDaysIso(-1)} 17:52`,
+      isSimulated: true,
+    },
+    {
+      id: "msg-4",
+      conversationId: "conv-web-1",
+      propertyId,
+      direction: "inbound",
+      body: "सुबह की बस से Aut उतरेंगे, घास-मैदान कक्ष 3 रातों के लिए चाहिए।",
+      timestamp: `${addDaysIso(0)} 09:20`,
+      isSimulated: false,
+    },
+  ];
+
+  return { conversations, messages };
+}
+
+export function buildSeedBookings(
+  rooms: Room[] = buildSeedRooms(),
+  propertyId = DEFAULT_PROPERTY_ID
+): Booking[] {
+  const rateOf = (roomId: RoomId) =>
+    rooms.find((r) => r.id === roomId)?.rate ?? 2200;
+
+  return [
+    {
+      id: "bk-1",
+      propertyId,
+      roomId: "deodar",
+      enquiryId: "seed-5",
+      guestName: "सौरभ नेगी",
+      guestPhone: "9816005505",
+      checkIn: addDaysIso(5),
+      checkOut: addDaysToIso(addDaysIso(5), 3),
+      nights: 3,
+      guests: 2,
+      totalAmount: 3 * rateOf("deodar"),
+      source: "google",
+      status: "confirmed",
+      paymentStatus: "advance_received",
+      notes: "Aut से टैक्सी जानकारी देनी है।",
+      isSeed: true,
+      isSimulated: true,
+      createdAt: addDaysIso(-3),
+    },
+    {
+      id: "bk-2",
+      propertyId,
+      roomId: "meadow",
+      enquiryId: "seed-7",
+      guestName: "अंकित बंसल",
+      guestPhone: "9910007707",
+      checkIn: addDaysIso(10),
+      checkOut: addDaysToIso(addDaysIso(10), 3),
+      nights: 3,
+      guests: 2,
+      totalAmount: 3 * rateOf("meadow"),
+      source: "booking",
+      status: "confirmed",
+      paymentStatus: "paid",
+      notes: "Booking.com सिमुलेशन रिकॉर्ड।",
+      isSeed: true,
+      isSimulated: true,
+      createdAt: addDaysIso(-5),
+    },
+    {
+      id: "bk-3",
+      propertyId,
+      roomId: "loft",
+      enquiryId: "seed-6",
+      guestName: "कविता ठाकुर",
+      guestPhone: "9418006606",
+      checkIn: addDaysIso(18),
+      checkOut: addDaysToIso(addDaysIso(18), 4),
+      nights: 4,
+      guests: 5,
+      totalAmount: 4 * rateOf("loft"),
+      source: "referral",
+      status: "confirmed",
+      paymentStatus: "advance_received",
+      notes: "परिवार के साथ आगमन।",
+      isSeed: true,
+      isSimulated: true,
+      createdAt: addDaysIso(-4),
+    },
+    {
+      id: "bk-4",
+      propertyId,
+      roomId: "deodar",
+      guestName: "मीरा जोशी",
+      guestPhone: "9816004411",
+      checkIn: addDaysIso(2),
+      checkOut: addDaysToIso(addDaysIso(2), 2),
+      nights: 2,
+      guests: 2,
+      totalAmount: 2 * rateOf("deodar"),
+      source: "airbnb",
+      status: "advance_pending",
+      paymentStatus: "advance_pending",
+      notes: "Airbnb सिमुलेशन आरक्षण।",
+      isSeed: true,
+      isSimulated: true,
+      createdAt: addDaysIso(-1),
+    },
+  ];
+}
+
+export function buildSeedBlockedDates(
+  propertyId = DEFAULT_PROPERTY_ID
+): BlockedDate[] {
+  return [
+    {
+      id: "blk-1",
+      propertyId,
+      roomId: "loft",
+      startDate: addDaysIso(1),
+      endDate: addDaysIso(3),
+      reason: "लकड़ी पॉलिश व सफ़ाई",
+      createdAt: addDaysIso(-2),
+    },
+  ];
+}
+
+export interface StoreSnapshot {
+  property: Property;
+  rooms: Room[];
   enquiries: Enquiry[];
+  conversations: Conversation[];
+  messages: Message[];
+  bookings: Booking[];
+  blockedDates: BlockedDate[];
   lastAddedId: string | null;
   toasts: ToastItem[];
 }
 
+function buildFreshSeedState(): Omit<StoreSnapshot, "toasts" | "lastAddedId"> {
+  const property = buildSeedProperty();
+  const rooms = buildSeedRooms(property.id);
+  const enquiries = buildSeedEnquiries(rooms, property.id);
+  const { conversations, messages } = buildSeedConversations(property.id);
+  const bookings = buildSeedBookings(rooms, property.id);
+  const blockedDates = buildSeedBlockedDates(property.id);
+  return { property, rooms, enquiries, conversations, messages, bookings, blockedDates };
+}
+
 /**
- * [P1-1] Stable module-level constant for getServerSnapshot to avoid infinite re-renders.
- * Uses fixed static dates so SSR never calls Date.now().
+ * [P1-1] Module-level cached constant for getServerSnapshot to avoid infinite re-renders.
+ * Never calls Date.now().
  */
 const SERVER_SNAPSHOT: StoreSnapshot = {
+  property: {
+    id: DEFAULT_PROPERTY_ID,
+    slug: "bird-heritage",
+    name: SITE.name,
+    nameHi: SITE.nameHi,
+    locationLabel: SITE.locationLabel,
+    whatsapp: SITE.whatsapp,
+    checkInTime: "12:00 PM",
+    checkOutTime: "10:00 AM",
+    houseRules: "",
+    ownershipLine: SITE.ownershipLine,
+    isSample: true,
+  },
+  rooms: [],
   enquiries: [],
+  conversations: [],
+  messages: [],
+  bookings: [],
+  blockedDates: [],
   lastAddedId: null,
   toasts: [],
 };
 
 let state: StoreSnapshot = {
-  enquiries: [],
-  lastAddedId: null,
-  toasts: [],
+  ...SERVER_SNAPSHOT,
 };
 
 let initialized = false;
@@ -236,12 +542,21 @@ function emit() {
   listeners.forEach((fn) => fn());
 }
 
-function persist(enquiries: Enquiry[]) {
+function persistState(s: StoreSnapshot) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(enquiries));
+    const payload = {
+      property: s.property,
+      rooms: s.rooms,
+      enquiries: s.enquiries,
+      conversations: s.conversations,
+      messages: s.messages,
+      bookings: s.bookings,
+      blockedDates: s.blockedDates,
+    };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {
-    // Ignore storage quota errors in private browsing
+    // Ignore storage quota errors
   }
 }
 
@@ -251,18 +566,36 @@ function ensureClientInit() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Enquiry[];
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        state = { ...state, enquiries: parsed };
+      const parsed = JSON.parse(raw) as Partial<StoreSnapshot>;
+      if (parsed.property && Array.isArray(parsed.rooms) && Array.isArray(parsed.enquiries)) {
+        const fallback = buildFreshSeedState();
+        state = {
+          ...state,
+          property: parsed.property,
+          rooms: parsed.rooms,
+          enquiries: parsed.enquiries,
+          conversations: Array.isArray(parsed.conversations)
+            ? parsed.conversations
+            : fallback.conversations,
+          messages: Array.isArray(parsed.messages)
+            ? parsed.messages
+            : fallback.messages,
+          bookings: Array.isArray(parsed.bookings)
+            ? parsed.bookings
+            : fallback.bookings,
+          blockedDates: Array.isArray(parsed.blockedDates)
+            ? parsed.blockedDates
+            : fallback.blockedDates,
+        };
         return;
       }
     }
   } catch {
-    // Fallback to seed
+    // Fallback to fresh seed
   }
-  const freshSeed = buildSeedEnquiries();
-  state = { ...state, enquiries: freshSeed };
-  persist(freshSeed);
+  const fresh = buildFreshSeedState();
+  state = { ...state, ...fresh };
+  persistState(state);
 }
 
 export function subscribe(listener: () => void): () => void {
@@ -323,30 +656,68 @@ export function addEnquiry(input: {
   checkIn: string;
   nights: number;
   guests: number;
-  roomId: "deodar" | "meadow" | "loft";
-  source?: EnquirySource;
+  roomId: RoomId;
+  source?: ChannelSource;
   notes?: string;
 }): Enquiry {
   ensureClientInit();
-  const room = getRoomById(input.roomId);
+  const room = state.rooms.find((r) => r.id === input.roomId) ?? state.rooms[0];
+  const rate = room?.rate ?? 2200;
   const newItem: Enquiry = {
     id: makeId("enq"),
+    propertyId: state.property.id,
     name: input.name.trim(),
     phone: input.phone.trim(),
     source: input.source ?? "website",
     createdAt: todayIso(),
     checkIn: input.checkIn,
+    checkOut: addDaysToIso(input.checkIn, input.nights),
     nights: input.nights,
     guests: input.guests,
-    roomId: room.id,
+    roomId: input.roomId,
     status: "new",
     notes: input.notes?.trim() ?? "",
-    value: input.nights * room.rate,
+    value: input.nights * rate,
     isSeed: false,
+    isSimulated: false,
   };
-  const next = [newItem, ...state.enquiries];
-  state = { ...state, enquiries: next, lastAddedId: newItem.id };
-  persist(next);
+
+  const convId = makeId("conv");
+  const newConv: Conversation = {
+    id: convId,
+    propertyId: state.property.id,
+    channel: "website",
+    guestName: newItem.name,
+    guestHandle: newItem.phone || "वेबसाइट फॉर्म",
+    roomId: newItem.roomId,
+    checkIn: newItem.checkIn,
+    nights: newItem.nights,
+    guests: newItem.guests,
+    status: "unread",
+    linkedEnquiryId: newItem.id,
+    isSeed: false,
+    isSimulated: false,
+    updatedAt: todayIso(),
+  };
+
+  const newMsg: Message = {
+    id: makeId("msg"),
+    conversationId: convId,
+    propertyId: state.property.id,
+    direction: "inbound",
+    body: `${newItem.checkIn} से ${newItem.nights} रातों के लिए ${room?.nameHi ?? newItem.roomId} की पूछताछ (${newItem.guests} मेहमान)।`,
+    timestamp: `${todayIso()} अभी`,
+    isSimulated: false,
+  };
+
+  state = {
+    ...state,
+    enquiries: [newItem, ...state.enquiries],
+    conversations: [newConv, ...state.conversations],
+    messages: [...state.messages, newMsg],
+    lastAddedId: newItem.id,
+  };
+  persistState(state);
   emit();
   return newItem;
 }
@@ -356,12 +727,13 @@ export function updateEnquiry(id: string, patch: Partial<Omit<Enquiry, "id" | "v
   const next = state.enquiries.map((item) => {
     if (item.id !== id) return item;
     const updated = { ...item, ...patch };
-    const room = getRoomById(updated.roomId);
-    updated.value = updated.nights * room.rate;
+    const room = state.rooms.find((r) => r.id === updated.roomId);
+    updated.checkOut = addDaysToIso(updated.checkIn, updated.nights);
+    updated.value = updated.nights * (room?.rate ?? 2200);
     return updated;
   });
   state = { ...state, enquiries: next };
-  persist(next);
+  persistState(state);
   emit();
 }
 
@@ -372,7 +744,7 @@ export function bulkUpdateStatus(ids: string[], status: EnquiryStatus) {
     idSet.has(item.id) ? { ...item, status } : item
   );
   state = { ...state, enquiries: next };
-  persist(next);
+  persistState(state);
   emit();
 }
 
@@ -387,7 +759,7 @@ export function removeWithUndo(ids: string[], label?: string) {
 
   const next = state.enquiries.filter((item) => !idSet.has(item.id));
   state = { ...state, enquiries: next };
-  persist(next);
+  persistState(state);
   emit();
 
   const msg =
@@ -409,16 +781,295 @@ export function removeWithUndo(ids: string[], label?: string) {
         }
       }
       state = { ...state, enquiries: restored };
-      persist(restored);
+      persistState(state);
       emit();
     },
   });
 }
 
+export function updateProperty(patch: Partial<Omit<Property, "id" | "slug">>) {
+  ensureClientInit();
+  state = {
+    ...state,
+    property: { ...state.property, ...patch },
+  };
+  persistState(state);
+  emit();
+}
+
+export function updateRoom(roomId: RoomId, patch: Partial<Omit<Room, "id" | "propertyId">>) {
+  ensureClientInit();
+  state = {
+    ...state,
+    rooms: state.rooms.map((r) => (r.id === roomId ? { ...r, ...patch } : r)),
+  };
+  persistState(state);
+  emit();
+}
+
+export function addConversationMessage(
+  conversationId: string,
+  body: string,
+  direction: "inbound" | "outbound" = "outbound"
+) {
+  ensureClientInit();
+  const conv = state.conversations.find((c) => c.id === conversationId);
+  if (!conv || !body.trim()) return;
+  const msg: Message = {
+    id: makeId("msg"),
+    conversationId,
+    propertyId: conv.propertyId,
+    direction,
+    body: body.trim(),
+    timestamp: `${todayIso()} अभी`,
+    isSimulated: conv.isSimulated,
+  };
+  state = {
+    ...state,
+    messages: [...state.messages, msg],
+    conversations: state.conversations.map((c) =>
+      c.id === conversationId
+        ? {
+            ...c,
+            status: direction === "outbound" ? "replied" : "unread",
+            updatedAt: todayIso(),
+          }
+        : c
+    ),
+  };
+  persistState(state);
+  emit();
+}
+
+export function updateConversationStatus(id: string, status: ConversationStatus) {
+  ensureClientInit();
+  state = {
+    ...state,
+    conversations: state.conversations.map((c) =>
+      c.id === id ? { ...c, status, updatedAt: todayIso() } : c
+    ),
+  };
+  persistState(state);
+  emit();
+}
+
+export function createBookingFromEnquiry(
+  enquiryId: string,
+  initialStatus: BookingStatus = "confirmed"
+): { ok: boolean; error?: string; booking?: Booking } {
+  ensureClientInit();
+  const enq = state.enquiries.find((e) => e.id === enquiryId);
+  if (!enq) return { ok: false, error: "पूछताछ नहीं मिली।" };
+
+  const checkOut = enq.checkOut || addDaysToIso(enq.checkIn, enq.nights);
+  const conflict = checkRoomConflict({
+    propertyId: enq.propertyId,
+    roomId: enq.roomId,
+    checkIn: enq.checkIn,
+    checkOut,
+    bookings: state.bookings,
+    blockedDates: state.blockedDates,
+  });
+
+  if (conflict.hasConflict) {
+    return { ok: false, error: conflict.reason };
+  }
+
+  const booking: Booking = {
+    id: makeId("bk"),
+    propertyId: enq.propertyId,
+    roomId: enq.roomId,
+    enquiryId: enq.id,
+    guestName: enq.name,
+    guestPhone: enq.phone,
+    checkIn: enq.checkIn,
+    checkOut,
+    nights: enq.nights,
+    guests: enq.guests,
+    totalAmount: enq.value,
+    source: enq.source,
+    status: initialStatus,
+    paymentStatus:
+      initialStatus === "advance_pending" ? "advance_pending" : "advance_received",
+    notes: enq.notes,
+    isSeed: false,
+    isSimulated: Boolean(enq.isSimulated),
+    createdAt: todayIso(),
+  };
+
+  state = {
+    ...state,
+    bookings: [booking, ...state.bookings],
+    enquiries: state.enquiries.map((e) =>
+      e.id === enquiryId ? { ...e, status: "confirmed" } : e
+    ),
+    conversations: state.conversations.map((c) =>
+      c.linkedEnquiryId === enquiryId
+        ? { ...c, status: "converted", linkedBookingId: booking.id }
+        : c
+    ),
+  };
+  persistState(state);
+  emit();
+  return { ok: true, booking };
+}
+
+export function createManualBooking(input: {
+  roomId: RoomId;
+  guestName: string;
+  guestPhone: string;
+  checkIn: string;
+  checkOut: string;
+  guests: number;
+  source: ChannelSource;
+  status?: BookingStatus;
+  paymentStatus?: PaymentStatus;
+  notes?: string;
+}): { ok: boolean; error?: string; booking?: Booking } {
+  ensureClientInit();
+  const conflict = checkRoomConflict({
+    propertyId: state.property.id,
+    roomId: input.roomId,
+    checkIn: input.checkIn,
+    checkOut: input.checkOut,
+    bookings: state.bookings,
+    blockedDates: state.blockedDates,
+  });
+
+  if (conflict.hasConflict) {
+    return { ok: false, error: conflict.reason };
+  }
+
+  const nights = Math.max(1, diffNights(input.checkIn, input.checkOut));
+  const room = state.rooms.find((r) => r.id === input.roomId);
+  const booking: Booking = {
+    id: makeId("bk"),
+    propertyId: state.property.id,
+    roomId: input.roomId,
+    guestName: input.guestName.trim(),
+    guestPhone: input.guestPhone.trim(),
+    checkIn: input.checkIn,
+    checkOut: input.checkOut,
+    nights,
+    guests: input.guests,
+    totalAmount: nights * (room?.rate ?? 2200),
+    source: input.source,
+    status: input.status ?? "confirmed",
+    paymentStatus: input.paymentStatus ?? "advance_pending",
+    notes: input.notes?.trim() ?? "",
+    isSeed: false,
+    isSimulated: input.source === "airbnb" || input.source === "booking",
+    createdAt: todayIso(),
+  };
+
+  state = { ...state, bookings: [booking, ...state.bookings] };
+  persistState(state);
+  emit();
+  return { ok: true, booking };
+}
+
+export function updateBooking(
+  id: string,
+  patch: Partial<Omit<Booking, "id" | "propertyId">>
+): { ok: boolean; error?: string } {
+  ensureClientInit();
+  const existing = state.bookings.find((b) => b.id === id);
+  if (!existing) return { ok: false, error: "बुकिंग नहीं मिली।" };
+
+  const nextRoomId = patch.roomId ?? existing.roomId;
+  const nextCheckIn = patch.checkIn ?? existing.checkIn;
+  const nextCheckOut = patch.checkOut ?? existing.checkOut;
+  const nextStatus = patch.status ?? existing.status;
+
+  if (nextStatus !== "cancelled") {
+    const conflict = checkRoomConflict({
+      propertyId: existing.propertyId,
+      roomId: nextRoomId,
+      checkIn: nextCheckIn,
+      checkOut: nextCheckOut,
+      bookings: state.bookings,
+      blockedDates: state.blockedDates,
+      excludeBookingId: id,
+    });
+    if (conflict.hasConflict) {
+      return { ok: false, error: conflict.reason };
+    }
+  }
+
+  const nights = Math.max(1, diffNights(nextCheckIn, nextCheckOut));
+  const room = state.rooms.find((r) => r.id === nextRoomId);
+
+  state = {
+    ...state,
+    bookings: state.bookings.map((b) =>
+      b.id === id
+        ? {
+            ...b,
+            ...patch,
+            nights,
+            totalAmount: patch.totalAmount ?? nights * (room?.rate ?? 2200),
+          }
+        : b
+    ),
+  };
+  persistState(state);
+  emit();
+  return { ok: true };
+}
+
+export function cancelBooking(id: string) {
+  updateBooking(id, { status: "cancelled" });
+}
+
+export function addBlockedDate(input: {
+  roomId: RoomId;
+  startDate: string;
+  endDate: string;
+  reason: string;
+}): { ok: boolean; error?: string; block?: BlockedDate } {
+  ensureClientInit();
+  const conflict = checkRoomConflict({
+    propertyId: state.property.id,
+    roomId: input.roomId,
+    checkIn: input.startDate,
+    checkOut: input.endDate,
+    bookings: state.bookings,
+    blockedDates: state.blockedDates,
+  });
+  if (conflict.hasConflict) {
+    return { ok: false, error: conflict.reason };
+  }
+
+  const block: BlockedDate = {
+    id: makeId("blk"),
+    propertyId: state.property.id,
+    roomId: input.roomId,
+    startDate: input.startDate,
+    endDate: input.endDate,
+    reason: input.reason.trim() || "मैन्युअल ब्लॉक",
+    createdAt: todayIso(),
+  };
+
+  state = { ...state, blockedDates: [block, ...state.blockedDates] };
+  persistState(state);
+  emit();
+  return { ok: true, block };
+}
+
+export function removeBlockedDate(id: string) {
+  ensureClientInit();
+  state = {
+    ...state,
+    blockedDates: state.blockedDates.filter((b) => b.id !== id),
+  };
+  persistState(state);
+  emit();
+}
+
 export function resetSeedData() {
-  const freshSeed = buildSeedEnquiries();
-  state = { ...state, enquiries: freshSeed, lastAddedId: null };
-  persist(freshSeed);
+  const fresh = buildFreshSeedState();
+  state = { ...state, ...fresh, lastAddedId: null };
+  persistState(state);
   emit();
   pushToast({
     tone: "ok",

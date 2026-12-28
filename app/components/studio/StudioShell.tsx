@@ -6,6 +6,8 @@ import { SITE } from "@/app/lib/config";
 import { resetSeedData, useMounted, useStore } from "@/app/lib/store";
 import { BirdMark, Icon, type IconName } from "../icons";
 import { Button } from "../ui/Button";
+import { AvailabilityTab } from "../studio-tabs/AvailabilityTab";
+import { BookingsTab } from "../studio-tabs/BookingsTab";
 import { OverviewTab } from "../studio-tabs/OverviewTab";
 import { UnifiedInboxTab } from "../studio-tabs/UnifiedInboxTab";
 
@@ -187,19 +189,9 @@ export function StudioShell() {
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {activeArea === "overview" && <OverviewTab onNavigate={setActiveArea} />}
           {activeArea === "inbox" && <UnifiedInboxTab onNavigate={setActiveArea} />}
-          {activeArea === "bookings" && (
-            <UpcomingGateNotice
-              title="बुकिंग (Bookings)"
-              gateLabel="GATE 4 · आगामी चरण"
-              description="पक्की बुकिंग, आने वाले आगमन, प्रस्थान और नई मैन्युअल बुकिंग जोड़ने की सुविधा यहाँ बनेगी।"
-            />
-          )}
+          {activeArea === "bookings" && <BookingsTab />}
           {activeArea === "availability" && (
-            <UpcomingGateNotice
-              title="कमरे और उपलब्धता"
-              gateLabel="GATE 4 · आगामी चरण"
-              description="तीनों कमरों की तारीख़-वार स्थिति और मैन्युअल ब्लॉक करने की सुविधा यहाँ बनेगी।"
-            />
+            <AvailabilityTab onNavigate={setActiveArea} />
           )}
           {activeArea === "property" && (
             <UpcomingGateNotice

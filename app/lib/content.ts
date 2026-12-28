@@ -1,28 +1,74 @@
 import type { PlateId } from "./config";
 
+export const NAV_LINKS = [
+  { href: "#rooms", label: "ठहरना" },
+  { href: "#experiences", label: "अनुभव" },
+  { href: "#reach", label: "पहुँचना" },
+  { href: "#faq", label: "सवाल" },
+] as const;
+
+export const NAV_CTA = "पूछें";
+
 export const HERO_COPY = {
   eyebrow: "SAINJ VALLEY · KULLU · HIMACHAL",
   line1: "देवदारों के पार,",
   line2: "एक पहाड़ी घर।",
-  sub: "सैंज घाटी की धुंध, घर का बना खाना और Shangarh के जंगल-मैदान। यहाँ आप मेहमान नहीं, घर के सदस्य हैं।",
+  sub: "बर्ड हेरिटेज होमस्टे — सैंज घाटी की धुंध, घर का बना खाना और Shangarh के जंगल-मैदान। यहाँ आप मेहमान नहीं, घर के सदस्य हैं।",
   ctaPrimary: "WhatsApp पर पूछें",
   ctaSecondary: "कमरे देखें",
 } as const;
 
 export const TRUST_STRIP = [
-  "परिवार द्वारा संचालित",
-  "4 कमरे",
-  "घर का खाना",
-  "पहाड़-मुखी खिड़कियाँ",
+  { icon: "users" as const, label: "परिवार द्वारा संचालित" },
+  { icon: "bed" as const, label: "4 कमरे" },
+  { icon: "meal" as const, label: "घर का बना खाना" },
+  { icon: "mountain" as const, label: "पहाड़-मुखी खिड़कियाँ" },
 ] as const;
 
 export const ROOMS_COPY = {
-  eyebrow: "STAY · ठहरना",
-  title: "कमरे और दरें",
-  sub: "हर कमरे से पहाड़ और देवदार दिखते हैं। नीचे दी गई दरें उदाहरण (नमूना) हैं — पक्की दरें मालिक तय करेंगे।",
-  sampleNote: "नमूना / SAMPLE दरें · नाश्ता शामिल · कोई छिपा शुल्क नहीं",
+  eyebrow: "THE STAY · ठहरना",
+  title: "तीन कमरे, एक जैसा अपनापन",
+  sub: "हर कमरे में असली लकड़ी, गर्म बिस्तर और खिड़की में पहाड़। दर में नाश्ता शामिल — बाकी बात WhatsApp पर, साफ़-साफ़।",
+  sampleNote: "नमूना दरें — मालिक की असली दरें यहीं दिखेंगी। कोई छिपा शुल्क नहीं।",
   cta: "इस कमरे के लिए पूछें",
 } as const;
+
+export const ROOM_DECK_OVERRIDES: Record<
+  "deodar" | "meadow" | "loft",
+  {
+    nameHi: string;
+    nameEn: string;
+    capacity: string;
+    bed: string;
+    perks: string[];
+    captionHi: string;
+  }
+> = {
+  deodar: {
+    nameHi: "देवदार कक्ष",
+    nameEn: "DEODAR ROOM",
+    capacity: "2 मेहमान",
+    bed: "डबल बेड",
+    perks: ["घाटी-मुखी खिड़की", "गर्म पानी", "नाश्ता शामिल", "चाय-बैठक"],
+    captionHi: "खिड़की में पहाड़",
+  },
+  meadow: {
+    nameHi: "घास-मैदान कक्ष",
+    nameEn: "MEADOW ROOM",
+    capacity: "2–3 मेहमान",
+    bed: "ट्विन बेड",
+    perks: ["निजी बालकनी", "गर्म पानी", "नाश्ता शामिल", "धूप-भरी बैठक"],
+    captionHi: "शाम की बालकनी",
+  },
+  loft: {
+    nameHi: "परिवार मचान",
+    nameEn: "FAMILY LOFT",
+    capacity: "4–5 मेहमान",
+    bed: "लकड़ी का मचान",
+    perks: ["साझा बैठक-कक्ष", "गर्म पानी", "नाश्ता शामिल", "बच्चों के लिए खुला"],
+    captionHi: "काष्ठ-कुणी घर",
+  },
+};
 
 export interface ExperienceItem {
   id: string;
@@ -35,48 +81,64 @@ export interface ExperienceItem {
   plateCode: string;
 }
 
+export const EXPERIENCES_HEAD = {
+  eyebrow: "FIELD NOTES · अनुभव",
+  title: "कमरे से बाहर जो मिलता है, वही असली ठहरना है",
+} as const;
+
 export const EXPERIENCES: ExperienceItem[] = [
   {
     id: "mist",
-    tag: "FIELD NOTES · 01",
-    title: "सुबह की धुंध और देवदार",
-    body: "सुबह छह बजे खिड़की खोलते ही घाटी में तैरती धुंध और ठंडी हवा। बिना शोर, बिना भीड़ — बस पक्षियों की आवाज़ और हाथ में गरम चाय।",
-    captionHi: "सैंज घाटी · सुबह की धुंध",
+    tag: "MORNING · चाय के साथ",
+    title: "सुबह की धुंध",
+    body: "खिड़की खुलती है तो सामने देवदार और घाटी पर चादर जैसी धुंध। चाय यहीं, बैठक में — अख़बार की जगह पहाड़।",
+    captionHi: "सुबह, घाटी पर धुंध",
     plateId: "dawn-ridge",
     photoSlot: "/photos/hero.jpg",
     plateCode: "01",
   },
   {
     id: "food",
-    tag: "FIELD NOTES · 02",
-    title: "चूल्हे का सादा, घर का खाना",
-    body: "मेन्यू कार्ड नहीं — जो मौसम में ताज़ा हो: गरम सिड्डू, राजमा-चावल, स्थानीय साग और घी। परिवार के साथ बैठकर खाने का अपनापन।",
-    captionHi: "रसोई · घर का सिड्डू और थाली",
+    tag: "रसोई · स्थानीय स्वाद",
+    title: "घर का खाना",
+    body: "सिद्दू, पतंदे, राजमा-चावल — जो घर में बनता है, वही मेज़ पर आता है। बस पहले बता दीजिए, तैयार मिलेगा।",
+    captionHi: "सिद्दू और थाली",
     plateId: "thali",
     photoSlot: "/photos/food.jpg",
     plateCode: "06",
   },
   {
     id: "shangarh",
-    tag: "FIELD NOTES · 03",
-    title: "Shangarh के मैदान और जंगल की पगडंडी",
-    body: "घर से पैदल या छोटी ड्राइव पर शंगड़ का खुला मैदान, देवदार का जंगल और देवता का मंदिर। दिन भर घूमकर शाम को वापस घर की छत पर।",
-    captionHi: "जंगल रास्ता · शंगड़ की ओर",
+    tag: "दिन-भ्रमण",
+    title: "Shangarh के मैदान",
+    body: "घास के खुले मैदान, लकड़ी का पुराना मंदिर और देवदार की कतारें। गाड़ी से थोड़ी दूर, पैदल घूमने लायक।",
+    captionHi: "देवदार की राह",
     plateId: "forest-path",
     photoSlot: "/photos/valley.jpg",
     plateCode: "05",
   },
   {
     id: "stars",
-    tag: "FIELD NOTES · 04",
-    title: "शाम की बालकनी और साफ़ आसमान",
-    body: "शहर की रोशनी से दूर, रात होते ही साफ़ तारे और पहाड़ी सन्नाटा। बालकनी में बैठकर अगली सुबह की योजना — या कुछ न करने का सुकून।",
-    captionHi: "शाम · तारे और आँगन",
+    tag: "रात · अलाव",
+    title: "तारों वाली रात",
+    body: "शहर की रोशनी से दूर, साफ़ रात में आकाशगंगा तक दिखती है। गरम कंबल, अलाव की जगह और धीमी बातचीत।",
+    captionHi: "शाम की बालकनी",
     plateId: "terrace-dusk",
     photoSlot: "/photos/room-meadow.jpg",
     plateCode: "04",
   },
 ];
+
+export const PULL_QUOTE = {
+  prefix: "यहाँ आप मेहमान नहीं,",
+  highlight: "घर के सदस्य",
+  suffix: "हैं।",
+} as const;
+
+export const SKETCHBOOK_COPY = {
+  eyebrow: "SKETCHBOOK · घाटी की झलकियाँ",
+  hint: "→ खिसकाएँ",
+} as const;
 
 export const SKETCHBOOK_PLATES: {
   id: string;
@@ -85,62 +147,77 @@ export const SKETCHBOOK_PLATES: {
   captionHi: string;
   plateCode: string;
 }[] = [
-  { id: "sk-1", plateId: "dawn-ridge", photoSlot: "/photos/hero.jpg", captionHi: "सुबह की पहाड़ी रेखा", plateCode: "01" },
-  { id: "sk-2", plateId: "kath-kuni-house", photoSlot: "/photos/room-loft.jpg", captionHi: "काष्ठ-कुणी ढाँचा", plateCode: "02" },
-  { id: "sk-3", plateId: "room-window", photoSlot: "/photos/room-deodar.jpg", captionHi: "देवदार खिड़की", plateCode: "03" },
-  { id: "sk-4", plateId: "terrace-dusk", photoSlot: "/photos/room-meadow.jpg", captionHi: "शाम की बालकनी", plateCode: "04" },
-  { id: "sk-5", plateId: "forest-path", photoSlot: "/photos/valley.jpg", captionHi: "जंगल की पगडंडी", plateCode: "05" },
-  { id: "sk-6", plateId: "thali", photoSlot: "/photos/food.jpg", captionHi: "पहाड़ी थाली", plateCode: "06" },
+  { id: "sk-1", plateId: "dawn-ridge", photoSlot: "/photos/hero.jpg", captionHi: "सुबह, घाटी पर धुंध", plateCode: "01" },
+  { id: "sk-2", plateId: "kath-kuni-house", photoSlot: "/photos/room-loft.jpg", captionHi: "काष्ठ-कुणी घर", plateCode: "02" },
+  { id: "sk-3", plateId: "forest-path", photoSlot: "/photos/valley.jpg", captionHi: "देवदार की राह", plateCode: "05" },
+  { id: "sk-4", plateId: "thali", photoSlot: "/photos/food.jpg", captionHi: "सिद्दू और थाली", plateCode: "06" },
+  { id: "sk-5", plateId: "terrace-dusk", photoSlot: "/photos/room-meadow.jpg", captionHi: "शाम की बालकनी", plateCode: "04" },
+  { id: "sk-6", plateId: "room-window", photoSlot: "/photos/room-deodar.jpg", captionHi: "खिड़की में पहाड़", plateCode: "03" },
 ];
 
 export const REACH_COPY = {
-  eyebrow: "DIRECTIONS · पहुँचना",
-  title: "घर तक कैसे पहुँचें",
-  sub: "ऑट (Aut) सुरंग से मुड़कर सैंज घाटी होते हुए आसान पहाड़ी सड़क। रास्ता न मिले तो सीधे WhatsApp पर पूछें।",
+  eyebrow: "GETTING HERE · पहुँचना",
+  title: "रास्ता आसान है — आख़िरी मोड़ हम बता देंगे",
   stamp: "सांकेतिक · NOT TO SCALE",
-  cta: "रास्ते की जानकारी पूछें",
+  cta: "रास्ते की मदद चाहिए? WhatsApp करें",
   steps: [
     {
-      step: "STEP 01",
-      title: "Aut (औट) तक बस या गाड़ी",
-      body: "दिल्ली/चंडीगढ़ से मनाली जाने वाली कोई भी वॉल्वो या HRTC बस Aut टनल से पहले उतारती है।",
+      step: "01",
+      icon: "bus" as const,
+      title: "दिल्ली / चंडीगढ़ → Aut",
+      body: "रात की बस या अपनी कार — मंडी होते हुए Aut टनल तक।",
     },
     {
-      step: "STEP 02",
-      title: "Aut से सैंज बाज़ार (लगभग 1 घंटे)",
-      body: "Aut से सैंज के लिए स्थानीय बस या शेयर टैक्सी आसानी से मिलती है। पहले बताने पर हम टैक्सी भी बुलवा देते हैं।",
+      step: "02",
+      icon: "car" as const,
+      title: "Aut → सैंज",
+      body: "टनल के बाद सैंज मोड़। लोकल टैक्सी/बस से घाटी में प्रवेश।",
     },
     {
-      step: "STEP 03",
-      title: "सैंज से Shangarh रोड · Bird Heritage",
-      body: "सैंज से शंगड़ की ओर चढ़ाई पर शांत बस्ती में हमारा घर है। अंतिम मोड़ पर हम खुद लेने आ सकते हैं।",
+      step: "03",
+      icon: "pin" as const,
+      title: "सैंज → घर",
+      body: "Shangarh मार्ग पर देवदारों के बीच। आख़िरी रास्ता हम फ़ोन पर बता देते हैं।",
     },
   ],
+} as const;
+
+export const GUESTBOOK_COPY = {
+  eyebrow: "GUEST BOOK · मेहमानों की बात",
+  title: "जो रुकते हैं, वही बताते हैं",
+  note: "नमूना समीक्षाएँ — लाइव होने पर असली मेहमानों की Google समीक्षाएँ यहाँ जुड़ेंगी।",
 } as const;
 
 export const GUESTBOOK_QUOTES = [
   {
     id: "gb-1",
-    tag: "नमूना / SAMPLE",
+    tag: "SAMPLE",
     quote: "सुबह खिड़की से देवदार और धुंध देखकर लगा कि सही जगह चुन ली। घर जैसा खाना और बिल्कुल शांत माहौल।",
-    author: "राहुल शर्मा · दिल्ली",
+    author: "अंकित · दिल्ली",
     stay: "देवदार कक्ष · 3 रातें",
   },
   {
     id: "gb-2",
-    tag: "नमूना / SAMPLE",
-    quote: "कोई दिखावा नहीं, कोई होटल जैसी औपचारिकता नहीं। बच्चों को शंगड़ का मैदान और आँगन बहुत पसंद आया।",
-    author: "अंजलि वर्मा · चंडीगढ़",
-    stay: "परिवार मचान · 4 रातें",
+    tag: "SAMPLE",
+    quote: "कोई दिखावा नहीं, कोई होटल जैसी औपचारिकता नहीं। शंगड़ के मैदान और शाम की चाय बहुत याद आएँगे।",
+    author: "श्रेया · पुणे",
+    stay: "घास-मैदान कक्ष · 3 रातें",
   },
   {
     id: "gb-3",
-    tag: "नमूना / SAMPLE",
-    quote: "सिर्फ़ दो दिन के लिए आए थे, पर घर के खाने और शाम की शांति ने एक दिन और रोक लिया।",
-    author: "विक्रम नेगी · शिमला",
-    stay: "घास-मैदान कक्ष · 3 रातें",
+    tag: "SAMPLE",
+    quote: "सिर्फ़ दो दिन के लिए आए थे, पर बच्चों को आँगन और घर का खाना इतना भाया कि एक दिन और रुक गए।",
+    author: "मेहरा परिवार · चंडीगढ़",
+    stay: "परिवार मचान · 4 रातें",
   },
 ] as const;
+
+export const FAQ_COPY = {
+  eyebrow: "FAQ · सवाल-जवाब",
+  title: "पूछने से पहले, जवाब यहीं",
+  sideText: "और कुछ पूछना है? सीधे WhatsApp पर पूछिए — जवाब में दर, उपलब्धता और रास्ता, सब साफ़ मिलेगा।",
+  sideCta: "अभी पूछें",
+} as const;
 
 export const FAQ_ITEMS = [
   {
@@ -170,12 +247,18 @@ export const FAQ_ITEMS = [
   },
 ] as const;
 
+export const FOOTER_COPY = {
+  craftedBy: "CRAFTED BY GIRIVAH · हिमाचल में, हिमाचल के लिए",
+  stickyFrom: "FROM ₹1,800/रात",
+  stickyCta: "WhatsApp पर पूछें",
+} as const;
+
 export const ENQUIRY_COPY = {
-  title: "कमरे की उपलब्धता पूछें",
+  title: "ठहरने की पूछताछ",
   sub: "यह डेमो है — आपका संदेश नीचे रजिस्टर में तुरंत दिखेगा।",
-  previewLabel: "WhatsApp संदेश झलक (लाइव)",
-  submitBtn: "संदेश भेजें और जाँचें",
-  successTitle: "पूछताछ दर्ज हो गई!",
+  previewLabel: "WhatsApp पर यही message जाएगा",
+  submitBtn: "पूछताछ भेजें",
+  successTitle: "पूछताछ दर्ज हो गई ✓",
   honestLine: "असली साइट पर यही message सीधे मालिक के WhatsApp पर जाएगा।",
   studioBtn: "Studio रजिस्टर में देखें →",
   copyBtn: "संदेश कॉपी करें",

@@ -17,8 +17,8 @@ export function StudioPill({ inline = false }: { inline?: boolean }) {
       aria-label={`${SITE.studioName} डेमो खोलें (${newCount} नई पूछताछ)`}
       className={
         inline
-          ? "inline-flex min-h-[40px] items-center gap-2 rounded-full border border-gold-400/40 bg-pine-950 px-3.5 py-1.5 text-xs font-medium text-paper shadow-card hover:bg-pine-900 transition-colors duration-fast"
-          : "fixed bottom-20 right-4 z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gold-400/45 bg-pine-950 px-4 py-2 text-xs font-medium text-paper shadow-deep hover:bg-pine-900 transition-colors duration-fast sm:bottom-6 sm:left-6 sm:right-auto"
+          ? "inline-flex min-h-[40px] items-center gap-2 rounded-full border border-gold-400/40 bg-pine-900 px-3.5 py-1.5 text-xs font-medium text-paper shadow-card hover:bg-pine-800 transition-colors duration-fast"
+          : "fixed bottom-24 left-4 z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gold-400/45 bg-pine-900 px-4 py-2 text-xs font-medium text-paper shadow-deep hover:bg-pine-800 transition-colors duration-fast sm:bottom-6 sm:left-6"
       }
     >
       <BirdMark className="h-4 w-4 text-gold-400" />

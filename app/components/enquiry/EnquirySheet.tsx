@@ -176,7 +176,7 @@ export function EnquirySheet({
           </Field>
 
           <Field
-            label="मोबाइल / WhatsApp नंबर (वैकल्पिक)"
+            label="फ़ोन · WhatsApp (वैकल्पिक)"
             htmlFor="enq-phone"
             error={errors.phone}
             hint="10 अंकों का नंबर — ताकि मालिक जवाब दे सकें"

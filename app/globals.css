@@ -148,6 +148,22 @@ input[type="range"].bh-slider::-moz-range-thumb {
   }
 }
 
+@keyframes heroRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-stagger {
+  opacity: 0;
+  animation: heroRise 700ms cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
+}
+
 .animate-mist-a {
   animation: mistDriftA 26s ease-in-out infinite alternate;
 }
@@ -178,8 +194,10 @@ input[type="range"].bh-slider::-moz-range-thumb {
   }
 
   .animate-mist-a,
-  .animate-mist-b {
+  .animate-mist-b,
+  .hero-stagger {
     animation: none !important;
     transform: none !important;
+    opacity: 1 !important;
   }
 }

@@ -21,6 +21,7 @@ import {
   TRUST_STRIP,
 } from "@/app/lib/content";
 import { inr } from "@/app/lib/format";
+import { useMounted, useStore } from "@/app/lib/store";
 import { EnquirySheet } from "../enquiry/EnquirySheet";
 import { BirdMark, Icon, WhatsAppGlyph } from "../icons";
 import { RouteMap } from "../plates";
@@ -30,6 +31,8 @@ import { Button } from "../ui/Button";
 import { Reveal } from "../ui/Reveal";
 
 export function GuestSite() {
+  const mounted = useMounted();
+  const { property, rooms: storeRooms } = useStore();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<"deodar" | "meadow" | "loft">("meadow");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -39,9 +42,28 @@ export function GuestSite() {
     setSheetOpen(true);
   }
 
-  const featureRoom = ROOMS[0];
-  const featureOverride = ROOM_DECK_OVERRIDES[featureRoom.id];
-  const ledgerRooms = ROOMS.slice(1);
+  const propName = mounted ? property.name : SITE.name;
+  const liveRooms = ROOMS.map((base) => {
+    const ov = ROOM_DECK_OVERRIDES[base.id];
+    const fromStore = mounted ? storeRooms.find((r) => r.id === base.id) : undefined;
+    return {
+      ...base,
+      nameHi: fromStore?.nameHi ?? ov.nameHi,
+      nameEn: fromStore?.nameEn ?? ov.nameEn,
+      rate: fromStore?.rate ?? base.rate,
+      capacity: fromStore?.capacity ?? ov.capacity,
+      bed: fromStore?.bed ?? ov.bed,
+      bath: fromStore?.bath ?? ov.bath,
+      balcony: fromStore?.balcony ?? ov.balcony,
+      perks: fromStore?.perks ?? ov.perks,
+      assetId: fromStore?.assetId ?? ov.assetId,
+    };
+  });
+
+  const minRate = Math.min(...liveRooms.map((r) => r.rate));
+  const stickyFromLabel = `FROM ${inr(minRate)}/रात (SAMPLE)`;
+  const featureRoom = liveRooms[0];
+  const ledgerRooms = liveRooms.slice(1);
 
   return (
     <div className="min-h-screen bg-paper text-ink pb-24 sm:pb-0">
@@ -67,7 +89,7 @@ export function GuestSite() {
             <BirdMark className="h-7 w-7 text-pine-800" />
             <div>
               <span className="block font-display text-base sm:text-lg font-medium leading-none text-ink">
-                {SITE.name}
+                {propName}
               </span>
               <span className="mt-0.5 block font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-soft">
                 SAINJ VALLEY
@@ -150,6 +172,7 @@ export function GuestSite() {
           <PropertyPhoto
             assetId="H01"
             tone="dark"
+            heroPlaceholder
             aspectOverride="h-full w-full"
             className="h-full w-full [&>div]:rounded-none [&>div]:border-0"
             sizes="100vw"
@@ -231,7 +254,7 @@ export function GuestSite() {
             <article className="mt-10 grid grid-cols-1 gap-8 border-t hairline pt-8 lg:grid-cols-12 lg:items-start lg:gap-10">
               <div className="space-y-3 lg:col-span-7">
                 <PropertyPhoto
-                  assetId={featureOverride.assetId}
+                  assetId={featureRoom.assetId}
                   sizes="(max-width: 1024px) 100vw, 58vw"
                 />
                 <div className="grid grid-cols-3 gap-3">
@@ -245,10 +268,10 @@ export function GuestSite() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft">
-                      {featureOverride.nameEn}
+                      {featureRoom.nameEn}
                     </p>
                     <h3 className="mt-1 font-hindi text-2xl sm:text-[26px] font-normal text-ink">
-                      {featureOverride.nameHi}
+                      {featureRoom.nameHi}
                     </h3>
                   </div>
                   <div className="text-right">
@@ -264,24 +287,24 @@ export function GuestSite() {
                 <dl className="grid grid-cols-2 gap-3 border-y hairline py-3 text-xs text-ink-soft">
                   <div>
                     <dt className="font-mono text-[10px] uppercase tracking-wider">क्षमता</dt>
-                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureOverride.capacity}</dd>
+                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureRoom.capacity}</dd>
                   </div>
                   <div>
                     <dt className="font-mono text-[10px] uppercase tracking-wider">बिस्तर</dt>
-                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureOverride.bed}</dd>
+                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureRoom.bed}</dd>
                   </div>
                   <div>
                     <dt className="font-mono text-[10px] uppercase tracking-wider">बाथरूम</dt>
-                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureOverride.bath}</dd>
+                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureRoom.bath}</dd>
                   </div>
                   <div>
                     <dt className="font-mono text-[10px] uppercase tracking-wider">दृश्य / बालकनी</dt>
-                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureOverride.balcony}</dd>
+                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureRoom.balcony}</dd>
                   </div>
                 </dl>
 
                 <div className="flex flex-wrap gap-2">
-                  {featureOverride.perks.map((perk) => (
+                  {featureRoom.perks.map((perk) => (
                     <span
                       key={perk}
                       className="rounded-full border border-moss-500/35 bg-pine-50 px-3 py-1 font-hindi text-xs text-ink"
@@ -306,14 +329,12 @@ export function GuestSite() {
 
           {/* 05 · Remaining Room Listings (4/8 hairline-separated ledger, no card shadows) */}
           <div className="mt-12 divide-y hairline border-y hairline">
-            {ledgerRooms.map((room) => {
-              const ov = ROOM_DECK_OVERRIDES[room.id];
-              return (
+            {ledgerRooms.map((room) => (
                 <Reveal key={room.id}>
                   <article className="grid grid-cols-1 gap-6 py-8 md:grid-cols-12 md:items-center md:gap-8">
                     <div className="md:col-span-4">
                       <PropertyPhoto
-                        assetId={ov.assetId}
+                        assetId={room.assetId}
                         sizes="(max-width: 768px) 100vw, 33vw"
                       />
                     </div>
@@ -321,10 +342,10 @@ export function GuestSite() {
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft">
-                            {ov.nameEn}
+                            {room.nameEn}
                           </p>
                           <h3 className="mt-1 font-hindi text-2xl font-normal text-ink">
-                            {ov.nameHi}
+                            {room.nameHi}
                           </h3>
                         </div>
                         <div className="text-right">
@@ -340,24 +361,24 @@ export function GuestSite() {
                       <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-soft">
                         <span className="inline-flex items-center gap-1.5">
                           <Icon name="users" className="w-3.5 h-3.5 text-pine-800" />
-                          {ov.capacity}
+                          {room.capacity}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <Icon name="bed" className="w-3.5 h-3.5 text-pine-800" />
-                          {ov.bed}
+                          {room.bed}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <Icon name="droplet" className="w-3.5 h-3.5 text-pine-800" />
-                          {ov.bath}
+                          {room.bath}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <Icon name="mountain" className="w-3.5 h-3.5 text-pine-800" />
-                          {ov.balcony}
+                          {room.balcony}
                         </span>
                       </div>
 
                       <div className="flex flex-wrap gap-2">
-                        {ov.perks.map((perk) => (
+                        {room.perks.map((perk) => (
                           <span
                             key={perk}
                             className="rounded-full border border-moss-500/35 bg-pine-50 px-3 py-1 font-hindi text-xs text-ink"
@@ -379,8 +400,7 @@ export function GuestSite() {
                     </div>
                   </article>
                 </Reveal>
-              );
-            })}
+            ))}
           </div>
 
           <p className="mt-5 font-hindi text-xs text-ink-soft">
@@ -621,7 +641,7 @@ export function GuestSite() {
             <BirdMark className="h-7 w-7 text-gold-400 shrink-0 mt-0.5" />
             <div>
               <p className="font-display text-lg font-medium text-paper">
-                {SITE.name}
+                {propName}
               </p>
               <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-paper/70">
                 {FOOTER_COPY.craftedBy}
@@ -647,7 +667,7 @@ export function GuestSite() {
       {/* 11 · STICKY ENQUIRY BAR — Solid Green #2 (mobile) */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t hairline bg-paper-light px-4 py-2.5 shadow-deep sm:hidden">
         <span className="font-mono text-[11px] font-semibold text-terra-700">
-          {FOOTER_COPY.stickyFrom}
+          {stickyFromLabel}
         </span>
         <Button
           variant="wa"
@@ -662,7 +682,7 @@ export function GuestSite() {
       {/* 11 · STICKY FLOATING CTA — Solid Green #2 (desktop) */}
       <div className="hidden sm:flex fixed bottom-6 right-6 z-30 items-center gap-3 rounded-card border hairline bg-paper-light p-2 pl-4 shadow-deep">
         <span className="font-mono text-xs font-semibold text-terra-700">
-          {FOOTER_COPY.stickyFrom}
+          {stickyFromLabel}
         </span>
         <Button
           variant="wa"

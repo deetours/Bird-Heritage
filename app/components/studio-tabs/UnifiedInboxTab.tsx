@@ -516,11 +516,16 @@ export function UnifiedInboxTab({
 
             {/* Outbound WhatsApp Handoff */}
             {(() => {
+              const liveRoom = rooms.find(
+                (r) => r.id === activeEntry.enquiry.roomId
+              );
               const replyText = buildReplyMsg({
                 name: activeEntry.enquiry.name,
                 roomId: activeEntry.enquiry.roomId,
                 nights: activeEntry.enquiry.nights,
                 checkIn: activeEntry.enquiry.checkIn,
+                roomNameHi: liveRoom?.nameHi,
+                rate: liveRoom?.rate,
               });
               const followupText = buildFollowupMsg({
                 name: activeEntry.enquiry.name,

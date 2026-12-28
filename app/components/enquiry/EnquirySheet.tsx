@@ -12,7 +12,12 @@ import {
   todayIso,
   waLink,
 } from "@/app/lib/format";
-import { addEnquiry, pushToast } from "@/app/lib/store";
+import {
+  addEnquiry,
+  pushToast,
+  useMounted,
+  useStore,
+} from "@/app/lib/store";
 import { Icon, WhatsAppGlyph } from "../icons";
 import { Button, ButtonLink } from "../ui/Button";
 import { Field, Input, Select } from "../ui/Field";
@@ -30,6 +35,12 @@ export function EnquirySheet({
   onClose,
   initialRoomId = "meadow",
 }: EnquirySheetProps) {
+  const mounted = useMounted();
+  const { property, rooms: storeRooms } = useStore();
+  const liveRooms = mounted && storeRooms.length > 0 ? storeRooms : ROOMS;
+  const activeWhatsapp = mounted ? property.whatsapp : SITE.whatsapp;
+  const activePropName = mounted ? property.name : SITE.name;
+
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [checkIn, setCheckIn] = useState(() => addDaysIso(7));
@@ -47,7 +58,7 @@ export function EnquirySheet({
     }
   }, [open, initialRoomId]);
 
-  const room = getRoomById(roomId);
+  const room = liveRooms.find((r) => r.id === roomId) ?? liveRooms[0] ?? getRoomById(roomId);
   const estTotal = nights * room.rate;
   const previewMsg = buildEnquiryMsg({
     name,
@@ -55,6 +66,8 @@ export function EnquirySheet({
     nights,
     guests,
     roomId,
+    roomNameHi: room.nameHi,
+    propertyName: activePropName,
   });
 
   function validate(): boolean {
@@ -148,9 +161,9 @@ export function EnquirySheet({
               <Icon name="copy" className="w-4 h-4" />
               {ENQUIRY_COPY.copyBtn}
             </Button>
-            {SITE.whatsapp.trim() !== "" ? (
+            {activeWhatsapp.trim() !== "" ? (
               <a
-                href={waLink(SITE.whatsapp, submittedMsg)}
+                href={waLink(activeWhatsapp, submittedMsg)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-control bg-wa-500 px-4 py-2.5 text-sm font-semibold text-ink hover:bg-wa-600"
@@ -213,7 +226,7 @@ export function EnquirySheet({
                   setRoomId(e.target.value as "deodar" | "meadow" | "loft")
                 }
               >
-                {ROOMS.map((r) => (
+                {liveRooms.map((r) => (
                   <option key={r.id} value={r.id}>
                     {r.nameHi} ({inr(r.rate)}/रात)
                   </option>

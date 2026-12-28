@@ -95,11 +95,15 @@ export function buildEnquiryMsg(params: {
   nights: number;
   guests: number;
   roomId: string;
+  roomNameHi?: string;
+  propertyName?: string;
 }): string {
   const room = getRoomById(params.roomId);
   const nameText = params.name.trim() || "अतिथि";
   const dateText = params.checkIn ? dHi(params.checkIn) : "तारीख़ तय करनी है";
-  return `नमस्ते! मैं ${nameText}, ${SITE.name} में ठहरना चाहता/चाहती हूँ। 📅 आगमन: ${dateText} · 🌙 रातें: ${params.nights} · 👥 मेहमान: ${params.guests} · 🛏 कमरा: ${room.nameHi}। कृपया उपलब्धता और कुल दर बताएँ।`;
+  const roomLabel = params.roomNameHi ?? room.nameHi;
+  const propLabel = params.propertyName ?? SITE.name;
+  return `नमस्ते! मैं ${nameText}, ${propLabel} में ठहरना चाहता/चाहती हूँ। 📅 आगमन: ${dateText} · 🌙 रातें: ${params.nights} · 👥 मेहमान: ${params.guests} · 🛏 कमरा: ${roomLabel}। कृपया उपलब्धता और कुल दर बताएँ।`;
 }
 
 export function buildReplyMsg(params: {
@@ -107,10 +111,14 @@ export function buildReplyMsg(params: {
   roomId: string;
   nights: number;
   checkIn: string;
+  roomNameHi?: string;
+  rate?: number;
 }): string {
   const room = getRoomById(params.roomId);
-  const total = room.rate * params.nights;
-  return `नमस्ते ${params.name} जी! ${dHi(params.checkIn)} से ${params.nights} रातों के लिए ${room.nameHi} उपलब्ध है। नमूना दर ${inr(room.rate)}/रात · अनुमानित कुल ${inr(total)}। उपलब्धता और बुकिंग नियम की पुष्टि के लिए बताइएगा।`;
+  const rate = params.rate ?? room.rate;
+  const roomLabel = params.roomNameHi ?? room.nameHi;
+  const total = rate * params.nights;
+  return `नमस्ते ${params.name} जी! ${dHi(params.checkIn)} से ${params.nights} रातों के लिए ${roomLabel} उपलब्ध है। नमूना दर ${inr(rate)}/रात · अनुमानित कुल ${inr(total)}। उपलब्धता और बुकिंग नियम की पुष्टि के लिए बताइएगा।`;
 }
 
 export function buildFollowupMsg(params: {

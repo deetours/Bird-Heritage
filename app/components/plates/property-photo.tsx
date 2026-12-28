@@ -13,6 +13,7 @@ interface PropertyPhotoProps {
   caption?: string;
   sizes?: string;
   compact?: boolean;
+  heroPlaceholder?: boolean;
 }
 
 export function PropertyPhoto({
@@ -23,6 +24,7 @@ export function PropertyPhoto({
   caption,
   sizes = "(max-width: 768px) 100vw, 60vw",
   compact = false,
+  heroPlaceholder = false,
 }: PropertyPhotoProps) {
   const asset = PHOTO_ASSETS[assetId];
   const [imgError, setImgError] = useState(false);
@@ -82,7 +84,13 @@ export function PropertyPhoto({
               ) : null}
             </div>
 
-            {!compact ? (
+            {heroPlaceholder ? (
+              <div className="mb-auto pt-4 max-w-sm">
+                <p className="font-hindi text-xs sm:text-sm text-paper/70">
+                  {asset.shotBriefHi}
+                </p>
+              </div>
+            ) : !compact ? (
               <div className="my-auto max-w-md py-2">
                 <p
                   className={`font-hindi text-sm sm:text-base leading-relaxed ${

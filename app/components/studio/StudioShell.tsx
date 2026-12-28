@@ -8,6 +8,8 @@ import { BirdMark, Icon, type IconName } from "../icons";
 import { Button } from "../ui/Button";
 import { AvailabilityTab } from "../studio-tabs/AvailabilityTab";
 import { BookingsTab } from "../studio-tabs/BookingsTab";
+import { ChannelsGrowthTab } from "../studio-tabs/ChannelsGrowthTab";
+import { MyPropertyTab } from "../studio-tabs/MyPropertyTab";
 import { OverviewTab } from "../studio-tabs/OverviewTab";
 import { UnifiedInboxTab } from "../studio-tabs/UnifiedInboxTab";
 
@@ -32,28 +34,6 @@ const SECONDARY_NAV: { id: StudioAreaId; label: string; icon: IconName } = {
   label: "Channels & Growth",
   icon: "sliders",
 };
-
-function UpcomingGateNotice({
-  title,
-  gateLabel,
-  description,
-}: {
-  title: string;
-  gateLabel: string;
-  description: string;
-}) {
-  return (
-    <div className="rounded-card border hairline bg-paper-light p-6 shadow-card">
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-terra-700">
-        {gateLabel}
-      </p>
-      <h1 className="mt-1 font-hindi text-2xl font-normal text-ink">{title}</h1>
-      <p className="mt-2 max-w-xl font-hindi text-sm leading-relaxed text-ink-soft">
-        {description}
-      </p>
-    </div>
-  );
-}
 
 export function StudioShell() {
   const [activeArea, setActiveArea] = useState<StudioAreaId>("overview");
@@ -104,6 +84,15 @@ export function StudioShell() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveArea("channels")}
+              className="inline-flex lg:hidden min-h-[40px] items-center gap-1.5 rounded-control border hairline bg-paper px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-paper-deep cursor-pointer"
+              aria-label="Channels & Growth खोलें"
+            >
+              <Icon name="sliders" className="w-3.5 h-3.5" />
+            </button>
+
             <Link
               href="/"
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-control border hairline bg-paper px-3 py-1.5 text-xs font-medium text-ink hover:bg-paper-deep transition-colors"
@@ -193,20 +182,8 @@ export function StudioShell() {
           {activeArea === "availability" && (
             <AvailabilityTab onNavigate={setActiveArea} />
           )}
-          {activeArea === "property" && (
-            <UpcomingGateNotice
-              title="मेरी प्रॉपर्टी"
-              gateLabel="GATE 5 · आगामी चरण"
-              description="प्रॉपर्टी विवरण, कमरों की दरें, क्षमता और फ़ोटो स्लॉट संपादन यहाँ जुड़ेगा।"
-            />
-          )}
-          {activeArea === "channels" && (
-            <UpcomingGateNotice
-              title="Channels & Growth"
-              gateLabel="GATE 5 · आगामी चरण"
-              description="चैनलों की ईमानदार कनेक्शन स्थिति, Google सेटअप और व्यावसायिक हिसाब यहाँ दिखेगा।"
-            />
-          )}
+          {activeArea === "property" && <MyPropertyTab />}
+          {activeArea === "channels" && <ChannelsGrowthTab />}
         </main>
       </div>
 

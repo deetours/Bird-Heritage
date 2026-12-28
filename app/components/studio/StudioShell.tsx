@@ -7,6 +7,7 @@ import { resetSeedData, useMounted, useStore } from "@/app/lib/store";
 import { BirdMark, Icon, type IconName } from "../icons";
 import { Button } from "../ui/Button";
 import { OverviewTab } from "../studio-tabs/OverviewTab";
+import { UnifiedInboxTab } from "../studio-tabs/UnifiedInboxTab";
 
 export type StudioAreaId =
   | "overview"
@@ -185,13 +186,7 @@ export function StudioShell() {
         {/* Main Workspace */}
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {activeArea === "overview" && <OverviewTab onNavigate={setActiveArea} />}
-          {activeArea === "inbox" && (
-            <UpcomingGateNotice
-              title="Unified Inbox"
-              gateLabel="GATE 3 · अगला चरण"
-              description="वेबसाइट पूछताछ, WhatsApp हैंडऑफ़ और सिमुलेटेड Instagram/OTA संदेश यहाँ स्रोत टैब के साथ जुड़ेंगे।"
-            />
-          )}
+          {activeArea === "inbox" && <UnifiedInboxTab onNavigate={setActiveArea} />}
           {activeArea === "bookings" && (
             <UpcomingGateNotice
               title="बुकिंग (Bookings)"

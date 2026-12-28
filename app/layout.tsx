@@ -35,9 +35,19 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bird Heritage Homestay · Sainj Valley, Kullu (Demo Preview)",
+  title: "Bird Heritage Homestay · Sainj Valley, Kullu, Himachal Pradesh",
   description:
-    "काष्ठ-कुणी Field Journal — सैंज घाटी में घर जैसा पहाड़ी ठहराव। Demo preview for Bird Heritage Homestay.",
+    "सैंज घाटी, कुल्लू में शांत पहाड़ी होमस्टे — देवदारों के बीच घर जैसा ठहराव और सीधी WhatsApp पूछताछ। Demo preview by Girivah.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "Bird Heritage Homestay · Sainj Valley, Himachal",
+    description:
+      "सिर्फ़ ठहरने की जगह नहीं। पहाड़ों में आपका अपना घर। Direct homestay experience in Sainj Valley.",
+    type: "website",
+    locale: "hi_IN",
+  },
 };
 
 export const viewport: Viewport = {

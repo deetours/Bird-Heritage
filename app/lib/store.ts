@@ -130,7 +130,7 @@ export function buildSeedEnquiries(): Enquiry[] {
       guests: 2,
       roomId: "deodar",
       status: "confirmed",
-      notes: "30% advance UPI से आ गया।",
+      notes: "advance UPI से आ गया।",
     },
     {
       id: "seed-6",

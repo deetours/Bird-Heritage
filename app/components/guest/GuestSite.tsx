@@ -9,27 +9,25 @@ import {
   FAQ_COPY,
   FAQ_ITEMS,
   FOOTER_COPY,
-  GUESTBOOK_COPY,
-  GUESTBOOK_QUOTES,
+  GALLERY_COPY,
   HERO_COPY,
+  HOST_COPY,
   NAV_CTA,
   NAV_LINKS,
   PULL_QUOTE,
   REACH_COPY,
   ROOM_DECK_OVERRIDES,
   ROOMS_COPY,
-  SKETCHBOOK_COPY,
-  SKETCHBOOK_PLATES,
   TRUST_STRIP,
 } from "@/app/lib/content";
 import { inr } from "@/app/lib/format";
 import { EnquirySheet } from "../enquiry/EnquirySheet";
 import { BirdMark, Icon, WhatsAppGlyph } from "../icons";
-import { HeroArt, PhotoFrame, RouteMap } from "../plates";
+import { RouteMap } from "../plates";
+import { PropertyPhoto } from "../plates/property-photo";
 import { Accordion } from "../ui/Accordion";
 import { Button } from "../ui/Button";
 import { Reveal } from "../ui/Reveal";
-import { StudioPill } from "./StudioPill";
 
 export function GuestSite() {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -47,12 +45,19 @@ export function GuestSite() {
 
   return (
     <div className="min-h-screen bg-paper text-ink pb-24 sm:pb-0">
-      {/* Persistent Demo Ribbon */}
-      <div className="bg-pine-950 px-4 py-1.5 text-center font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-gold-400">
-        {SITE.demoRibbon}
+      {/* 01a · Persistent Demo Ribbon (with subtle presenter link to /studio) */}
+      <div className="bg-pine-950 px-4 py-1.5 text-center font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.15em] text-gold-400">
+        <span>{SITE.demoRibbon}</span>
+        <span className="mx-2 opacity-40" aria-hidden="true">·</span>
+        <Link
+          href="/studio"
+          className="underline underline-offset-4 hover:text-paper transition-colors"
+        >
+          {FOOTER_COPY.studioLink}
+        </Link>
       </div>
 
-      {/* Sticky Header */}
+      {/* 01b · Sticky Header */}
       <header className="sticky top-0 z-30 border-b hairline bg-paper">
         <div className="mx-auto flex max-w-site items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a
@@ -61,7 +66,7 @@ export function GuestSite() {
           >
             <BirdMark className="h-7 w-7 text-pine-800" />
             <div>
-              <span className="block font-display text-base font-medium leading-none text-ink">
+              <span className="block font-display text-base sm:text-lg font-medium leading-none text-ink">
                 {SITE.name}
               </span>
               <span className="mt-0.5 block font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-soft">
@@ -70,10 +75,10 @@ export function GuestSite() {
             </div>
           </a>
 
-          {/* Desktop Nav (Ghost CTA per D1 green budget) */}
+          {/* Desktop Nav */}
           <nav
             aria-label="मुख्य नेविगेशन"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-ink-soft"
+            className="hidden md:flex items-center gap-7 text-sm font-medium text-ink-soft"
           >
             {NAV_LINKS.map((link) => (
               <a
@@ -94,16 +99,25 @@ export function GuestSite() {
             </Button>
           </nav>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            aria-label={mobileMenuOpen ? "मेनू बंद करें" : "मेनू खोलें"}
-            aria-expanded={mobileMenuOpen}
-            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-control border hairline bg-paper-light text-ink md:hidden cursor-pointer"
-          >
-            <Icon name={mobileMenuOpen ? "x" : "menu"} className="w-5 h-5" />
-          </button>
+          {/* Mobile Controls */}
+          <div className="flex items-center gap-2 md:hidden">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => openEnquiry("meadow")}
+            >
+              <span>{NAV_CTA}</span>
+            </Button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? "मेनू बंद करें" : "मेनू खोलें"}
+              aria-expanded={mobileMenuOpen}
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-control border hairline bg-paper-light text-ink cursor-pointer"
+            >
+              <Icon name={mobileMenuOpen ? "x" : "menu"} className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Mobile Nav Drawer */}
@@ -122,57 +136,44 @@ export function GuestSite() {
                 {item.label}
               </a>
             ))}
-            <Link
-              href="/studio"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mt-1 flex min-h-[44px] items-center justify-between rounded-control bg-pine-900 px-3 text-sm font-medium text-gold-400"
-            >
-              <span>{SITE.studioName} (Owner Demo)</span>
-              <Icon name="chevron-right" className="w-4 h-4" />
-            </Link>
           </nav>
         ) : null}
       </header>
 
-      {/* HERO (90vh, lower-left editorial text on pine-950 foreground band) */}
+      {/* 02 · CINEMATIC PHOTOGRAPHIC HERO (Zero vector art, zero scroll parallax) */}
       <section
         id="top"
-        className="relative flex min-h-[86vh] sm:min-h-[90vh] items-end overflow-hidden bg-pine-950 text-paper"
+        className="relative flex min-h-[78vh] sm:min-h-[88vh] items-end overflow-hidden bg-pine-950 text-paper"
       >
-        <HeroArt />
+        {/* Full-bleed H01 photography slot */}
+        <div className="absolute inset-0">
+          <PropertyPhoto
+            assetId="H01"
+            tone="dark"
+            aspectOverride="h-full w-full"
+            className="h-full w-full [&>div]:rounded-none [&>div]:border-0"
+            sizes="100vw"
+          />
+          {/* Localized bottom-left pine-950 scrim for legible editorial typography */}
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-pine-950/90 via-pine-950/45 to-transparent"
+            aria-hidden="true"
+          />
+        </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-site px-4 pb-12 pt-28 sm:px-6 sm:pb-16 lg:pb-20">
+        <div className="relative z-10 mx-auto w-full max-w-site px-4 pb-12 pt-32 sm:px-6 sm:pb-16 lg:pb-20">
           <div className="max-w-2xl">
-            <p
-              style={{ animationDelay: "100ms" }}
-              className="hero-stagger font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.18em] text-gold-400"
-            >
+            <p className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.18em] text-gold-400">
               {HERO_COPY.eyebrow}
             </p>
-            <h1 className="mt-4 font-hindi text-[clamp(42px,6vw,64px)] font-normal leading-[1.15] text-paper">
-              <span
-                style={{ animationDelay: "220ms" }}
-                className="hero-stagger block"
-              >
-                {HERO_COPY.line1}
-              </span>
-              <span
-                style={{ animationDelay: "380ms" }}
-                className="hero-stagger block text-gold-400"
-              >
-                {HERO_COPY.line2}
-              </span>
+            <h1 className="mt-4 font-hindi text-[clamp(36px,5.5vw,60px)] font-normal leading-[1.16] text-paper">
+              <span className="block">{HERO_COPY.line1}</span>
+              <span className="block text-gold-400">{HERO_COPY.line2}</span>
             </h1>
-            <p
-              style={{ animationDelay: "540ms" }}
-              className="hero-stagger mt-5 max-w-xl font-hindi text-base sm:text-[17px] leading-[1.7] text-paper/85"
-            >
+            <p className="mt-5 max-w-xl font-hindi text-base sm:text-[17px] leading-[1.7] text-paper/85">
               {HERO_COPY.sub}
             </p>
-            <div
-              style={{ animationDelay: "700ms" }}
-              className="hero-stagger mt-8 flex flex-wrap items-center gap-3.5"
-            >
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
               {/* Solid Green #1 (Hero CTA) */}
               <Button
                 variant="wa"
@@ -193,7 +194,7 @@ export function GuestSite() {
         </div>
       </section>
 
-      {/* TRUST STRIP */}
+      {/* 03 · SLIM TRUST STRIP */}
       <section className="border-b hairline bg-paper-light">
         <div className="mx-auto grid max-w-site grid-cols-2 divide-y sm:grid-cols-4 sm:divide-y-0 sm:divide-x hairline px-4 sm:px-6">
           {TRUST_STRIP.map((item) => (
@@ -208,7 +209,7 @@ export function GuestSite() {
         </div>
       </section>
 
-      {/* ROOMS (Feature 7/5 + 2 Ledger Rows 4/8 — no equal-card trio) */}
+      {/* 04 & 05 · FEATURED ACCOMMODATION (7/5) + REMAINING ROOM LEDGER (4/8) */}
       <section id="rooms" className="scroll-mt-20 py-16 sm:py-24">
         <div className="mx-auto max-w-site px-4 sm:px-6">
           <Reveal>
@@ -225,30 +226,33 @@ export function GuestSite() {
             </div>
           </Reveal>
 
-          {/* Feature Room (7/5) */}
+          {/* 04 · Featured Accommodation (7/5 + 3-photo secondary strip) */}
           <Reveal>
-            <article className="mt-10 grid grid-cols-1 gap-6 border-t hairline pt-8 lg:grid-cols-12 lg:items-center lg:gap-10">
-              <div className="lg:col-span-7">
-                <PhotoFrame
-                  plateId={featureRoom.plateId}
-                  photoSlot={featureRoom.photoSlot}
-                  captionHi={featureOverride.captionHi}
-                  plateCode={featureRoom.plateCode}
-                  aspect="4/3"
+            <article className="mt-10 grid grid-cols-1 gap-8 border-t hairline pt-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+              <div className="space-y-3 lg:col-span-7">
+                <PropertyPhoto
+                  assetId={featureOverride.assetId}
+                  sizes="(max-width: 1024px) 100vw, 58vw"
                 />
+                <div className="grid grid-cols-3 gap-3">
+                  <PropertyPhoto assetId="R02" compact sizes="20vw" />
+                  <PropertyPhoto assetId="R03" compact sizes="20vw" />
+                  <PropertyPhoto assetId="R04" compact sizes="20vw" />
+                </div>
               </div>
-              <div className="lg:col-span-5 space-y-4">
+
+              <div className="lg:col-span-5 space-y-5 lg:pt-2">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft">
                       {featureOverride.nameEn}
                     </p>
-                    <h3 className="mt-1 font-hindi text-2xl font-normal text-ink">
+                    <h3 className="mt-1 font-hindi text-2xl sm:text-[26px] font-normal text-ink">
                       {featureOverride.nameHi}
                     </h3>
                   </div>
                   <div className="text-right">
-                    <p className="font-display text-[28px] font-semibold leading-none tabular-nums text-terra-700">
+                    <p className="font-display text-[30px] font-semibold leading-none tabular-nums text-terra-700">
                       {inr(featureRoom.rate)}
                     </p>
                     <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-soft">
@@ -257,16 +261,24 @@ export function GuestSite() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-4 border-y hairline py-2.5 text-xs text-ink-soft">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Icon name="users" className="w-3.5 h-3.5 text-pine-800" />
-                    {featureOverride.capacity}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Icon name="bed" className="w-3.5 h-3.5 text-pine-800" />
-                    {featureOverride.bed}
-                  </span>
-                </div>
+                <dl className="grid grid-cols-2 gap-3 border-y hairline py-3 text-xs text-ink-soft">
+                  <div>
+                    <dt className="font-mono text-[10px] uppercase tracking-wider">क्षमता</dt>
+                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureOverride.capacity}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-[10px] uppercase tracking-wider">बिस्तर</dt>
+                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureOverride.bed}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-[10px] uppercase tracking-wider">बाथरूम</dt>
+                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureOverride.bath}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-[10px] uppercase tracking-wider">दृश्य / बालकनी</dt>
+                    <dd className="mt-0.5 font-hindi text-sm text-ink">{featureOverride.balcony}</dd>
+                  </div>
+                </dl>
 
                 <div className="flex flex-wrap gap-2">
                   {featureOverride.perks.map((perk) => (
@@ -281,10 +293,10 @@ export function GuestSite() {
 
                 <div className="pt-1">
                   <Button
-                    variant="ghost"
+                    variant="primary"
                     onClick={() => openEnquiry(featureRoom.id)}
                   >
-                    <WhatsAppGlyph className="w-4 h-4 text-pine-800" />
+                    <WhatsAppGlyph className="w-4 h-4" />
                     {ROOMS_COPY.cta}
                   </Button>
                 </div>
@@ -292,20 +304,17 @@ export function GuestSite() {
             </article>
           </Reveal>
 
-          {/* 2 Ledger Rows (4/8 desktop, plate-top + details mobile, hairline-separated, no shadow cards) */}
-          <div className="mt-8 divide-y hairline border-y hairline">
+          {/* 05 · Remaining Room Listings (4/8 hairline-separated ledger, no card shadows) */}
+          <div className="mt-12 divide-y hairline border-y hairline">
             {ledgerRooms.map((room) => {
               const ov = ROOM_DECK_OVERRIDES[room.id];
               return (
                 <Reveal key={room.id}>
                   <article className="grid grid-cols-1 gap-6 py-8 md:grid-cols-12 md:items-center md:gap-8">
                     <div className="md:col-span-4">
-                      <PhotoFrame
-                        plateId={room.plateId}
-                        photoSlot={room.photoSlot}
-                        captionHi={ov.captionHi}
-                        plateCode={room.plateCode}
-                        aspect="4/3"
+                      <PropertyPhoto
+                        assetId={ov.assetId}
+                        sizes="(max-width: 768px) 100vw, 33vw"
                       />
                     </div>
                     <div className="md:col-span-8 space-y-3.5">
@@ -328,7 +337,7 @@ export function GuestSite() {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap gap-4 text-xs text-ink-soft">
+                      <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-soft">
                         <span className="inline-flex items-center gap-1.5">
                           <Icon name="users" className="w-3.5 h-3.5 text-pine-800" />
                           {ov.capacity}
@@ -336,6 +345,14 @@ export function GuestSite() {
                         <span className="inline-flex items-center gap-1.5">
                           <Icon name="bed" className="w-3.5 h-3.5 text-pine-800" />
                           {ov.bed}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Icon name="droplet" className="w-3.5 h-3.5 text-pine-800" />
+                          {ov.bath}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <Icon name="mountain" className="w-3.5 h-3.5 text-pine-800" />
+                          {ov.balcony}
                         </span>
                       </div>
 
@@ -372,7 +389,7 @@ export function GuestSite() {
         </div>
       </section>
 
-      {/* EXPERIENCES (Pine-900 inverse band + Pull-Quote pause between E2 & E3) */}
+      {/* 06 · HOSPITALITY & EXPERIENCES (Pine-900 inverse band + Pull-Quote pause) */}
       <section
         id="experiences"
         className="scroll-mt-20 bg-pine-900 py-16 text-paper sm:py-24"
@@ -389,83 +406,94 @@ export function GuestSite() {
             </div>
           </Reveal>
 
-          <div className="mt-12 space-y-12">
+          <div className="mt-12 space-y-14">
             {EXPERIENCES.map((exp, idx) => {
               const reversed = idx % 2 === 1;
               return (
-                <React.Fragment key={exp.id}>
-                  <Reveal>
-                    <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-                      <div className={`lg:col-span-7 ${reversed ? "lg:order-2" : ""}`}>
-                        <PhotoFrame
-                          plateId={exp.plateId}
-                          photoSlot={exp.photoSlot}
-                          captionHi={exp.captionHi}
-                          plateCode={exp.plateCode}
-                          aspect="16/10"
-                        />
-                      </div>
-                      <div className={`lg:col-span-5 ${reversed ? "lg:order-1" : ""}`}>
-                        <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-gold-400">
-                          {exp.tag}
-                        </p>
-                        <h3 className="mt-2 font-hindi text-[22px] sm:text-2xl font-normal text-paper">
-                          {exp.title}
-                        </h3>
-                        <p className="mt-3 font-hindi text-[16.5px] sm:text-[17px] leading-[1.7] text-paper/80">
-                          {exp.body}
-                        </p>
-                      </div>
+                <Reveal key={exp.id}>
+                  <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                    <div className={`lg:col-span-7 ${reversed ? "lg:order-2" : ""}`}>
+                      <PropertyPhoto
+                        assetId={exp.assetId}
+                        tone="dark"
+                        caption={exp.captionHi}
+                        sizes="(max-width: 1024px) 100vw, 58vw"
+                      />
                     </div>
-                  </Reveal>
-
-                  {/* Pull-Quote Pause between E2 (idx=1) and E3 (idx=2) */}
-                  {idx === 1 ? (
-                    <Reveal>
-                      <div className="border-y hairline-inverse py-16 sm:py-24 text-center">
-                        <p className="mx-auto max-w-3xl font-hindi text-[clamp(30px,4.5vw,44px)] font-normal leading-[1.3] text-paper">
-                          {PULL_QUOTE.prefix}{" "}
-                          <span className="text-gold-400">{PULL_QUOTE.highlight}</span>{" "}
-                          {PULL_QUOTE.suffix}
-                        </p>
-                      </div>
-                    </Reveal>
-                  ) : null}
-                </React.Fragment>
+                    <div className={`lg:col-span-5 ${reversed ? "lg:order-1" : ""}`}>
+                      <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-gold-400">
+                        {exp.tag}
+                      </p>
+                      <h3 className="mt-2 font-hindi text-[22px] sm:text-2xl font-normal text-paper">
+                        {exp.title}
+                      </h3>
+                      <p className="mt-3 font-hindi text-[16.5px] sm:text-[17px] leading-[1.7] text-paper/80">
+                        {exp.body}
+                      </p>
+                    </div>
+                  </div>
+                </Reveal>
               );
             })}
-          </div>
-        </div>
-      </section>
 
-      {/* SKETCHBOOK STRIP */}
-      <section className="border-b hairline bg-paper-deep py-12 sm:py-16">
-        <div className="mx-auto max-w-site px-4 sm:px-6">
-          <div className="mb-6 flex items-baseline justify-between gap-4">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-terra-700">
-              {SKETCHBOOK_COPY.eyebrow}
-            </p>
-            <span className="font-mono text-[11px] text-ink-soft">
-              {SKETCHBOOK_COPY.hint}
-            </span>
-          </div>
-          <div className="flex gap-4 overflow-x-auto pb-3">
-            {SKETCHBOOK_PLATES.map((sk) => (
-              <div key={sk.id} className="w-[260px] shrink-0 sm:w-[290px]">
-                <PhotoFrame
-                  plateId={sk.plateId}
-                  photoSlot={sk.photoSlot}
-                  captionHi={sk.captionHi}
-                  plateCode={sk.plateCode}
-                  aspect="4/3"
-                />
+            {/* Pull-Quote Pause */}
+            <Reveal>
+              <div className="border-y hairline-inverse py-16 sm:py-24 text-center">
+                <p className="mx-auto max-w-3xl font-hindi text-[clamp(30px,4.5vw,44px)] font-normal leading-[1.3] text-paper">
+                  {PULL_QUOTE.prefix}{" "}
+                  <span className="text-gold-400">{PULL_QUOTE.highlight}</span>{" "}
+                  {PULL_QUOTE.suffix}
+                </p>
               </div>
-            ))}
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* REACH (Map 7-col + Numbered Ledger 5-col + Terra CTA) */}
+      {/* 07 · EDITORIAL PHOTO GALLERY (60/40 Asymmetric Spread) */}
+      <section id="gallery" className="scroll-mt-20 border-b hairline bg-paper-deep py-16 sm:py-24">
+        <div className="mx-auto max-w-site px-4 sm:px-6">
+          <Reveal>
+            <div className="max-w-2xl">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-terra-700">
+                {GALLERY_COPY.eyebrow}
+              </p>
+              <h2 className="mt-2 font-hindi text-[clamp(28px,3.5vw,38px)] font-normal leading-[1.3] text-ink">
+                {GALLERY_COPY.title}
+              </h2>
+              <p className="mt-3 font-hindi text-base text-ink-soft">
+                {GALLERY_COPY.sub}
+              </p>
+            </div>
+          </Reveal>
+
+          <div className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-12">
+            {/* Dominant landscape (60% -> 7 cols) */}
+            <div className="lg:col-span-7">
+              <PropertyPhoto
+                assetId="H02"
+                aspectOverride="aspect-[3/2] lg:h-full"
+                sizes="(max-width: 1024px) 100vw, 58vw"
+              />
+            </div>
+            {/* Two stacked interior/view shots (40% -> 5 cols) */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+              <PropertyPhoto assetId="R02" sizes="(max-width: 1024px) 50vw, 40vw" />
+              <PropertyPhoto assetId="R04" sizes="(max-width: 1024px) 50vw, 40vw" />
+            </div>
+            {/* Full-width valley approach below */}
+            <div className="lg:col-span-12">
+              <PropertyPhoto
+                assetId="L01"
+                aspectOverride="aspect-[16/9] sm:aspect-[21/9]"
+                sizes="100vw"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 08 · LOCATION & DIRECTIONS (Preserved RouteMap + Practical Steps) */}
       <section id="reach" className="scroll-mt-20 py-16 sm:py-24">
         <div className="mx-auto max-w-site px-4 sm:px-6">
           <Reveal>
@@ -476,6 +504,9 @@ export function GuestSite() {
               <h2 className="mt-2 font-hindi text-[clamp(28px,3.5vw,38px)] font-normal leading-[1.3] text-ink">
                 {REACH_COPY.title}
               </h2>
+              <p className="mt-3 font-hindi text-sm text-ink-soft">
+                {REACH_COPY.note}
+              </p>
             </div>
           </Reveal>
 
@@ -514,56 +545,38 @@ export function GuestSite() {
         </div>
       </section>
 
-      {/* GUEST BOOK (3-col staggered on desktop, middle -24px translate) */}
+      {/* 09 · HOST & HOSPITALITY (Replaces unverified SAMPLE testimonials) */}
       <section className="border-y hairline bg-paper-light py-16 sm:py-24">
-        <div className="mx-auto max-w-site px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-terra-700">
-              {GUESTBOOK_COPY.eyebrow}
-            </p>
-            <h2 className="mt-2 font-hindi text-[clamp(28px,3.5vw,38px)] font-normal leading-[1.3] text-ink">
-              {GUESTBOOK_COPY.title}
-            </h2>
-            <p className="mt-3 font-hindi text-sm text-ink-soft">
-              {GUESTBOOK_COPY.note}
-            </p>
+        <div className="mx-auto grid max-w-site grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <PropertyPhoto
+              assetId={HOST_COPY.assetId}
+              sizes="(max-width: 1024px) 100vw, 42vw"
+            />
           </div>
-
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 md:items-start">
-            {GUESTBOOK_QUOTES.map((gb, idx) => (
-              <blockquote
-                key={gb.id}
-                className={`flex flex-col justify-between rounded-card border hairline bg-paper p-6 shadow-card ${
-                  idx === 1 ? "md:-translate-y-6" : ""
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="font-display text-4xl leading-none text-gold-500"
-                      aria-hidden="true"
-                    >
-                      “
-                    </span>
-                    <span className="rounded-full bg-haze-500/15 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-haze-700">
-                      {gb.tag}
-                    </span>
-                  </div>
-                  <p className="mt-2 font-hindi text-[16.5px] leading-[1.7] text-ink">
-                    {gb.quote}
-                  </p>
-                </div>
-                <footer className="mt-5 border-t hairline pt-3 text-xs text-ink-soft">
-                  <p className="font-hindi font-normal text-ink">{gb.author}</p>
-                  <p className="mt-0.5 font-mono text-[11px]">{gb.stay}</p>
-                </footer>
-              </blockquote>
-            ))}
+          <div className="lg:col-span-7 space-y-4">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-terra-700">
+              {HOST_COPY.eyebrow}
+            </p>
+            <h2 className="font-hindi text-[clamp(28px,3.5vw,38px)] font-normal leading-[1.3] text-ink">
+              {HOST_COPY.title}
+            </h2>
+            <p className="font-hindi text-[16.5px] sm:text-[17px] leading-[1.7] text-ink-soft">
+              {HOST_COPY.body}
+            </p>
+            <ul className="space-y-2 pt-2">
+              {HOST_COPY.points.map((pt) => (
+                <li key={pt} className="flex items-start gap-2.5 font-hindi text-sm sm:text-base text-ink">
+                  <Icon name="check" className="w-4 h-4 text-pine-800 shrink-0 mt-1" />
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* FAQ (Two-column, first open, side WhatsApp prompt with ghost CTA) */}
+      {/* 10 · FAQ (Two-column, first open, honest booking wording) */}
       <section id="faq" className="scroll-mt-20 py-16 sm:py-24">
         <div className="mx-auto max-w-site px-4 sm:px-6">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
@@ -601,7 +614,7 @@ export function GuestSite() {
         </div>
       </section>
 
-      {/* FOOTER */}
+      {/* 12 · FOOTER */}
       <footer className="border-t hairline-inverse bg-pine-950 py-10 text-paper">
         <div className="mx-auto flex max-w-site flex-col gap-6 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-start gap-3">
@@ -625,16 +638,15 @@ export function GuestSite() {
               href="/studio"
               className="inline-flex min-h-[40px] items-center gap-2 rounded-control border border-gold-400/40 px-3.5 py-1.5 text-xs font-medium text-gold-400 hover:bg-pine-900"
             >
-              <span>{SITE.studioName} (मालिक डेमो)</span>
-              <Icon name="chevron-right" className="w-4 h-4" />
+              <span>{FOOTER_COPY.studioLink}</span>
             </Link>
           </div>
         </div>
       </footer>
 
-      {/* Mobile Sticky Bottom Bar — Solid Green #2 (mobile) */}
+      {/* 11 · STICKY ENQUIRY BAR — Solid Green #2 (mobile) */}
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t hairline bg-paper-light px-4 py-2.5 shadow-deep sm:hidden">
-        <span className="font-mono text-xs font-semibold text-terra-700">
+        <span className="font-mono text-[11px] font-semibold text-terra-700">
           {FOOTER_COPY.stickyFrom}
         </span>
         <Button
@@ -647,7 +659,7 @@ export function GuestSite() {
         </Button>
       </div>
 
-      {/* Desktop Floating Sticky CTA — Solid Green #2 (desktop) */}
+      {/* 11 · STICKY FLOATING CTA — Solid Green #2 (desktop) */}
       <div className="hidden sm:flex fixed bottom-6 right-6 z-30 items-center gap-3 rounded-card border hairline bg-paper-light p-2 pl-4 shadow-deep">
         <span className="font-mono text-xs font-semibold text-terra-700">
           {FOOTER_COPY.stickyFrom}
@@ -662,10 +674,7 @@ export function GuestSite() {
         </Button>
       </div>
 
-      {/* Floating Girivah Studio Pill */}
-      <StudioPill />
-
-      {/* Enquiry Sheet */}
+      {/* Preserved Enquiry Sheet */}
       <EnquirySheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}

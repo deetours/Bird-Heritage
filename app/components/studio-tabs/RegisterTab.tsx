@@ -74,11 +74,22 @@ export function RegisterTab() {
     ).length;
     const confirmedItems = enquiries.filter((e) => e.status === "confirmed");
     const confirmedTotal = confirmedItems.reduce((sum, e) => sum + e.value, 0);
+    const directConfirmedTotal = confirmedItems
+      .filter((e) => e.source !== "booking")
+      .reduce((sum, e) => sum + e.value, 0);
+    const otaConfirmedTotal = confirmedTotal - directConfirmedTotal;
     const savedCommission = confirmedItems
       .filter((e) => e.source !== "booking")
       .reduce((sum, e) => sum + Math.round(e.value * 0.18), 0);
 
-    return { openCount, todayNewCount, confirmedTotal, savedCommission };
+    return {
+      openCount,
+      todayNewCount,
+      confirmedTotal,
+      directConfirmedTotal,
+      otaConfirmedTotal,
+      savedCommission,
+    };
   }, [enquiries, today]);
 
   const filtered = useMemo(() => {
@@ -260,7 +271,11 @@ export function RegisterTab() {
         <StatCard
           label="बचा कमीशन (18%)"
           value={inr(stats.savedCommission)}
-          hint="सीधी बुकिंग से बचत"
+          hint={
+            stats.directConfirmedTotal > 0
+              ? `सीधी ${inr(stats.directConfirmedTotal)} पर (OTA ${inr(stats.otaConfirmedTotal)} छोड़कर)`
+              : "सीधी बुकिंग से बचत"
+          }
           accent
         />
       </div>
@@ -566,7 +581,7 @@ export function RegisterTab() {
                 return (
                   <div className="space-y-3">
                     <div className="rounded-control border hairline bg-paper-light p-3">
-                      <p className="text-xs font-semibold text-ink">पहला जवाब (दर व 30% advance)</p>
+                      <p className="text-xs font-semibold text-ink">पहला जवाब (दर व उपलब्धता)</p>
                       <p className="mt-1 font-hindi text-xs leading-relaxed text-ink-soft">
                         {replyText}
                       </p>

@@ -100,8 +100,7 @@ export function buildReplyMsg(params: {
 }): string {
   const room = getRoomById(params.roomId);
   const total = room.rate * params.nights;
-  const adv = Math.round(total * 0.3);
-  return `नमस्ते ${params.name} जी! ${dHi(params.checkIn)} से ${params.nights} रातों के लिए ${room.nameHi} उपलब्ध है। दर ${inr(room.rate)}/रात (नाश्ता सहित) · कुल ${inr(total)}। पक्का करने हेतु 30% advance (${inr(adv)}), शेष आगमन पर।`;
+  return `नमस्ते ${params.name} जी! ${dHi(params.checkIn)} से ${params.nights} रातों के लिए ${room.nameHi} उपलब्ध है। नमूना दर ${inr(room.rate)}/रात · अनुमानित कुल ${inr(total)}। उपलब्धता और बुकिंग नियम की पुष्टि के लिए बताइएगा।`;
 }
 
 export function buildFollowupMsg(params: {
